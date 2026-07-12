@@ -1,0 +1,120 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Privacy Policy - AI-LMS Platform{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto px-4 py-16 relative">
+    <!-- Glowing background accents -->
+    <div class="absolute top-10 left-1/2 -translate-x-1/2 w-72 h-72 rounded-full bg-brand-500/10 blur-[100px] -z-10 pointer-events-none"></div>
+
+    <!-- Header Section -->
+    <div class="text-center mb-16">
+        <span class="text-xs text-brand-500 font-extrabold uppercase tracking-widest bg-brand-950/40 border border-brand-900/30 px-3 py-1 rounded-full">Legal Compliance</span>
+        <h1 class="text-4xl font-extrabold text-white mt-4 tracking-tight">Privacy Policy</h1>
+        <p class="text-slate-400 text-sm mt-3 max-w-xl mx-auto">Learn how the AI-LMS Platform processes, secures, and respects your personal learning data and interaction logs.</p>
+        <p class="text-xs text-slate-500 mt-2">Last Updated: July 12, 2026</p>
+    </div>
+
+    <!-- Grid Layout -->
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
+        
+        <!-- Sidebar Navigation -->
+        <div class="md:col-span-4 sticky top-6 space-y-2.5">
+            <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-4 px-3">Sections</h4>
+            <a href="#intro" class="block px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-slate-900/50 border border-transparent hover:border-slate-800 transition-all">
+                1. Introduction
+            </a>
+            <a href="#data-collect" class="block px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-slate-900/50 border border-transparent hover:border-slate-800 transition-all">
+                2. Data We Collect
+            </a>
+            <a href="#ai-processing" class="block px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-slate-900/50 border border-transparent hover:border-slate-800 transition-all">
+                3. AI Processing & Logs
+            </a>
+            <a href="#data-sharing" class="block px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-slate-900/50 border border-transparent hover:border-slate-800 transition-all">
+                4. Data Sharing & Security
+            </a>
+            <a href="#user-rights" class="block px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-slate-900/50 border border-transparent hover:border-slate-800 transition-all">
+                5. Your Legal Rights
+            </a>
+        </div>
+
+        <!-- Policy Content -->
+        <div class="md:col-span-8 space-y-8">
+            
+            <!-- Section 1 -->
+            <div id="intro" class="glass border border-slate-800 rounded-2xl p-6 sm:p-8 shadow-xl space-y-4 scroll-mt-24">
+                <div class="flex items-center space-x-3 text-brand-400">
+                    <i class="fa-solid fa-circle-info text-sm"></i>
+                    <h3 class="text-base font-extrabold text-white">1. Introduction</h3>
+                </div>
+                <div class="prose prose-invert text-slate-300 text-xs leading-relaxed space-y-3">
+                    <p>Welcome to AI-LMS Platform. We are committed to protecting your privacy. This Privacy Policy details how we collect, handle, use, and protect your information when using our services.</p>
+                    <p>By registering or using the Platform, you consent to the operations described herein. If you have any objections, please contact our Support center.</p>
+                </div>
+            </div>
+
+            <!-- Section 2 -->
+            <div id="data-collect" class="glass border border-slate-800 rounded-2xl p-6 sm:p-8 shadow-xl space-y-4 scroll-mt-24">
+                <div class="flex items-center space-x-3 text-brand-400">
+                    <i class="fa-solid fa-database text-sm"></i>
+                    <h3 class="text-base font-extrabold text-white">2. Data We Collect</h3>
+                </div>
+                <div class="prose prose-invert text-slate-300 text-xs leading-relaxed space-y-3">
+                    <p>To provide a personalized interactive classroom experience, we collect the following metrics:</p>
+                    <ul class="list-disc list-inside space-y-1 text-slate-400 pl-2">
+                        <li><strong>Account Details:</strong> Username, email address, password hashes, and profile settings (e.g. preferred learning styles).</li>
+                        <li><strong>Performance Metrics:</strong> XP count, completed syllabus components, submission grades, and quiz score ratios.</li>
+                        <li><strong>Submitted Documents:</strong> Code files, assignment text, and discussion posts.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Section 3 -->
+            <div id="ai-processing" class="glass border border-slate-800 rounded-2xl p-6 sm:p-8 shadow-xl space-y-4 scroll-mt-24">
+                <div class="flex items-center space-x-3 text-brand-400">
+                    <i class="fa-solid fa-robot text-sm"></i>
+                    <h3 class="text-base font-extrabold text-white">3. AI Processing & Logs</h3>
+                </div>
+                <div class="prose prose-invert text-slate-300 text-xs leading-relaxed space-y-3">
+                    <p>Our intelligent components process inputs using Gemini API integrations. The content you send (e.g., homework submissions, tutor messages, roadmap requests) is processed dynamically to:</p>
+                    <ul class="list-disc list-inside space-y-1 text-slate-400 pl-2">
+                        <li>Adapt AI Tutor persona system instructions to match your profile style.</li>
+                        <li>Generate personalized syllabus outlines and lesson modules.</li>
+                        <li>Analyze submit code snippets and text scripts for immediate auto-grading suggestions.</li>
+                    </ul>
+                    <p class="text-slate-400">We do not use student submissions to train base foundational models.</p>
+                </div>
+            </div>
+
+            <!-- Section 4 -->
+            <div id="data-sharing" class="glass border border-slate-800 rounded-2xl p-6 sm:p-8 shadow-xl space-y-4 scroll-mt-24">
+                <div class="flex items-center space-x-3 text-brand-400">
+                    <i class="fa-solid fa-shield-halved text-sm"></i>
+                    <h3 class="text-base font-extrabold text-white">4. Data Sharing & Security</h3>
+                </div>
+                <div class="prose prose-invert text-slate-300 text-xs leading-relaxed space-y-3">
+                    <p>We implement strict authentication protocols to secure all user accounts. Your data is never sold to third-party data brokers. Shared data is limited strictly to necessary API calls (such as Google Gemini endpoints for generating learning content).</p>
+                    <p>Instructor consoles display assignment results only to authenticated educators authorized to manage the corresponding course syllabus.</p>
+                </div>
+            </div>
+
+            <!-- Section 5 -->
+            <div id="user-rights" class="glass border border-slate-800 rounded-2xl p-6 sm:p-8 shadow-xl space-y-4 scroll-mt-24">
+                <div class="flex items-center space-x-3 text-brand-400">
+                    <i class="fa-solid fa-user-shield text-sm"></i>
+                    <h3 class="text-base font-extrabold text-white">5. Your Legal Rights</h3>
+                </div>
+                <div class="prose prose-invert text-slate-300 text-xs leading-relaxed space-y-3">
+                    <p>Depending on your region, you maintain access and control rights over your information, including the right to:</p>
+                    <ul class="list-disc list-inside space-y-1 text-slate-400 pl-2">
+                        <li>Request a full export of your student profile and submission history.</li>
+                        <li>Update learning settings, personalization parameters, and custom AI persona instructions at any time.</li>
+                        <li>Request complete account deletion and database wipe.</li>
+                    </ul>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,105 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Generate AI Quiz - {{ course.title }}{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto px-4 py-12">
+    <!-- Header -->
+    <div class="mb-8">
+        <h1 class="text-3xl font-extrabold text-white">Generate AI Quiz</h1>
+        <p class="text-slate-400 text-sm mt-1">AI parses your course syllabus and drafts multiple-choice questions instantly</p>
+    </div>
+
+    <!-- Form Panel -->
+    <div class="glass border border-slate-800 rounded-2xl p-6 sm:p-8 shadow-xl">
+        <form method="POST" action="{% url 'create_ai_quiz' course.id %}" class="space-y-6">
+            {% csrf_token %}
+
+            <div>
+                <label for="title" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Quiz Title</label>
+                <input type="text" name="title" id="title" required value="AI Generated Quiz: {{ course.title }}"
+                       class="w-full bg-slate-900 border border-slate-850 focus:border-brand-500 focus:ring-1 focus:ring-brand-500 rounded-xl px-4 py-3 text-white outline-none text-sm transition-all">
+            </div>
+
+            <div>
+                <label for="num_questions" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Number of Questions</label>
+                <div class="relative">
+                    <select name="num_questions" id="num_questions" required
+                            class="w-full bg-slate-900 border border-slate-850 focus:border-brand-500 focus:ring-1 focus:ring-brand-500 rounded-xl px-4 py-3 text-white outline-none text-sm transition-all appearance-none cursor-pointer">
+                        <option value="3">3 Questions (Fastest)</option>
+                        <option value="5" selected>5 Questions (Standard)</option>
+                        <option value="10">10 Questions (Comprehensive)</option>
+                    </select>
+                    <div class="absolute inset-y-0 right-0 flex items-center pr-4 pointer-events-none text-slate-400">
+                        <i class="fa-solid fa-chevron-down text-xs"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <label for="difficulty" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Difficulty Level</label>
+                <div class="relative">
+                    <select name="difficulty" id="difficulty" required
+                            class="w-full bg-slate-900 border border-slate-850 focus:border-brand-500 focus:ring-1 focus:ring-brand-500 rounded-xl px-4 py-3 text-white outline-none text-sm transition-all appearance-none cursor-pointer">
+                        <option value="beginner">Beginner</option>
+                        <option value="intermediate" selected>Intermediate</option>
+                        <option value="advanced">Advanced</option>
+                    </select>
+                    <div class="absolute inset-y-0 right-0 flex items-center pr-4 pointer-events-none text-slate-400">
+                        <i class="fa-solid fa-chevron-down text-xs"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <label for="quiz_format" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Quiz Format</label>
+                <div class="relative">
+                    <select name="quiz_format" id="quiz_format" required
+                            class="w-full bg-slate-900 border border-slate-850 focus:border-brand-500 focus:ring-1 focus:ring-brand-500 rounded-xl px-4 py-3 text-white outline-none text-sm transition-all appearance-none cursor-pointer">
+                        <option value="mcq" selected>Multiple-Choice (MCQ)</option>
+                        <option value="tf">True / False</option>
+                    </select>
+                    <div class="absolute inset-y-0 right-0 flex items-center pr-4 pointer-events-none text-slate-400">
+                        <i class="fa-solid fa-chevron-down text-xs"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <label for="lesson_focus" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Lesson Focus / Syllabus Context</label>
+                <div class="relative">
+                    <select name="lesson_focus" id="lesson_focus" required
+                            class="w-full bg-slate-900 border border-slate-850 focus:border-brand-500 focus:ring-1 focus:ring-brand-500 rounded-xl px-4 py-3 text-white outline-none text-sm transition-all appearance-none cursor-pointer">
+                        <option value="all" selected>All Lessons (Whole Course)</option>
+                        {% for lesson in lessons %}
+                            <option value="{{ lesson.id }}">Lesson {{ lesson.order }}: {{ lesson.title }}</option>
+                        {% endfor %}
+                    </select>
+                    <div class="absolute inset-y-0 right-0 flex items-center pr-4 pointer-events-none text-slate-400">
+                        <i class="fa-solid fa-chevron-down text-xs"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-brand-950/20 border border-brand-900/35 rounded-xl p-4 text-xs text-slate-400 flex items-start space-x-3">
+                <i class="fa-solid fa-circle-info text-brand-400 text-sm mt-0.5"></i>
+                <div class="leading-relaxed">
+                    <span class="block font-bold text-white mb-1">Retrieval Augmented Generation (RAG) Process</span>
+                    By clicking generate, the system will extract all markdown text from the compiled syllabus. Gemini will read it, isolate key concepts, and structure option nodes (A, B, C, D) with distinct correct tags and explanatory feedback.
+                </div>
+            </div>
+
+            <!-- Action buttons -->
+            <div class="flex items-center justify-end space-x-4 pt-4 border-t border-slate-800">
+                <a href="{% url 'course_detail' course.id %}" class="px-5 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white rounded-xl transition-colors text-sm font-semibold border border-slate-750">
+                    Cancel
+                </a>
+                <button type="submit" class="px-6 py-2.5 bg-brand-600 hover:bg-brand-500 text-white font-bold rounded-xl transition-all shadow-lg shadow-brand-600/30 hover:scale-102 text-sm flex items-center space-x-2">
+                    <i class="fa-solid fa-microchip animate-pulse"></i>
+                    <span>Generate Quiz Set</span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

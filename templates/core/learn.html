@@ -1,0 +1,632 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Learn Room: {{ course.title }}{% endblock %}
+
+{% block extra_head %}
+<style>
+    /* 3D Flashcard Flip styling */
+    .flip-card {
+        background-color: transparent;
+        width: 100%;
+        height: 200px;
+        perspective: 1000px;
+        cursor: pointer;
+    }
+    .flip-card-inner {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        text-align: center;
+        transition: transform 0.6s;
+        transform-style: preserve-3d;
+    }
+    .flip-card.flipped .flip-card-inner {
+        transform: rotateY(180deg);
+    }
+    .flip-card-front, .flip-card-back {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        -webkit-backface-visibility: hidden;
+        backface-visibility: hidden;
+        border-radius: 1rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1.5rem;
+    }
+    .flip-card-front {
+        background-color: #1e293b; /* Slate 800 */
+        color: white;
+        border: 1px solid rgba(79, 98, 255, 0.15);
+    }
+    .flip-card-back {
+        background: linear-gradient(135deg, #4c1d95 0%, #1e1b4b 100%); /* Brand purple to Indigo */
+        color: white;
+        transform: rotateY(180deg);
+        border: 1px solid rgba(139, 92, 246, 0.2);
+    }
+    
+    /* Strict AI Chat Border overrides to match website theme */
+    #chatLogs *, 
+    #chatLogs div, 
+    #chatLogs span, 
+    #chatLogs pre, 
+    #chatLogs code, 
+    #chatLogs p, 
+    #chatLogs table, 
+    #chatLogs th, 
+    #chatLogs td,
+    .ai-message-bubble *,
+    .chat-markdown-content * {
+        border-color: rgba(79, 98, 255, 0.15) !important;
+    }
+    #chatLogs pre, #chatLogs code {
+        border-color: rgba(79, 98, 255, 0.25) !important;
+        background-color: rgba(15, 17, 26, 0.8) !important;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    
+    <!-- Course Title & Progress Bar -->
+    <div class="mb-8 bg-slate-950 p-6 rounded-2xl border border-slate-850 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+        <div>
+            <span class="text-xs text-brand-500 font-bold uppercase tracking-wider">Learning Interface Console</span>
+            <h1 class="text-2xl font-extrabold text-white mt-1">{{ course.title }}</h1>
+        </div>
+        
+        <!-- Course Progress -->
+        <div class="w-full md:w-80 bg-slate-900 p-4 rounded-xl border border-slate-800">
+            <div class="flex justify-between items-center text-xs mb-2">
+                <span class="text-slate-400 font-medium">Syllabus Completion</span>
+                <span class="text-brand-400 font-bold">{{ progress }}%</span>
+            </div>
+            <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden">
+                <div class="bg-gradient-to-r from-brand-600 to-indigo-500 h-full rounded-full transition-all duration-300" style="width: {{ progress }}%"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Overlays for Mobile Drawers -->
+    <div id="syllabus-overlay" onclick="toggleSyllabus(false)" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 hidden lg:hidden transition-all duration-300"></div>
+    <div id="chat-overlay" onclick="toggleAIChat(false)" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 hidden lg:hidden transition-all duration-300"></div>
+
+    <!-- Layout Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        
+        <!-- Left: Lessons Sidebar (3 cols on desktop, slide-out drawer on mobile) -->
+        <div id="syllabus-sidebar" class="fixed inset-y-0 left-0 z-50 w-80 max-w-[85vw] bg-[#0c0c14] border-r border-slate-850 p-6 overflow-y-auto shadow-2xl transform -translate-x-full transition-transform duration-300 ease-in-out lg:relative lg:translate-x-0 lg:w-auto lg:max-w-none lg:bg-transparent lg:border-none lg:p-0 lg:shadow-none lg:z-auto lg:col-span-3 space-y-4">
+            <!-- Mobile Close Button -->
+            <div class="flex justify-between items-center mb-4 lg:hidden">
+                <span class="text-xs font-bold text-slate-400 uppercase tracking-widest">Syllabus Directory</span>
+                <button onclick="toggleSyllabus(false)" class="text-slate-500 hover:text-white p-1"><i class="fa-solid fa-xmark text-base"></i></button>
+            </div>
+            
+            <div class="glass border border-slate-850 rounded-2xl p-5 shadow-xl bg-slate-900/10">
+                <h3 class="text-base font-bold text-white mb-4 flex items-center space-x-2">
+                    <i class="fa-solid fa-list-check text-brand-500"></i>
+                    <span>Syllabus Checklist</span>
+                </h3>
+
+                <div class="space-y-2">
+                    {% for l in lessons %}
+                    <div class="flex items-center space-x-3 p-2.5 rounded-xl border {% if l.id == lesson.id %}bg-brand-950/20 border-brand-800/40 text-white{% else %}border-slate-850 hover:bg-slate-900/40 text-slate-400 hover:text-slate-200{% endif %} transition-colors">
+                        
+                        <!-- Completed Checkbox -->
+                        <form action="{% url 'toggle_lesson_complete' course.id l.id %}" method="POST" class="flex-shrink-0">
+                            {% csrf_token %}
+                            <button type="submit" class="w-5 h-5 rounded border flex items-center justify-center transition-colors {% if l.id in completed_lessons %}bg-brand-600 border-brand-500 text-white{% else %}border-slate-700 bg-slate-900 hover:border-brand-500{% endif %}" title="Toggle Complete Status">
+                                {% if l.id in completed_lessons %}
+                                    <i class="fa-solid fa-check text-[10px]"></i>
+                                {% endif %}
+                            </button>
+                        </form>
+                        
+                        <!-- Lesson Title Link -->
+                        <a href="{% url 'learn_course' course.id l.id %}" class="text-xs font-semibold flex-grow truncate leading-snug">
+                            {{ l.title }}
+                        </a>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Middle: Lecture & Tabs (6 cols) -->
+        <div class="lg:col-span-6 space-y-8">
+            
+            <!-- Core Lesson Viewer -->
+            <div class="glass border border-slate-800 rounded-2xl p-6 sm:p-8 shadow-xl">
+                <div class="flex items-center justify-between border-b border-slate-800 pb-4 mb-6">
+                    <h2 class="text-lg sm:text-xl font-bold text-white">{{ lesson.title }}</h2>
+                    <span class="text-xs bg-slate-850 px-2 py-0.5 rounded text-slate-400 font-bold border border-slate-800">
+                        Module {{ lesson.order }}
+                    </span>
+                </div>
+
+                <!-- Video Embed if exists -->
+                {% if lesson.video_url %}
+                <div class="aspect-video w-full rounded-xl overflow-hidden bg-slate-950 border border-slate-850 mb-6 shadow-inner">
+                    <iframe class="w-full h-full" src="{{ lesson.video_url }}" title="Video lesson" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                </div>
+                {% endif %}
+
+                <!-- Text Content -->
+                <script type="text/plain" id="raw-lesson-content">{{ lesson.content }}</script>
+                <div id="lesson-content-rendered" class="prose prose-invert max-w-none text-slate-300 text-sm leading-relaxed mb-6">
+                </div>
+
+                <!-- File downloads -->
+                {% if lesson.doc_file %}
+                <div class="bg-slate-950/40 p-4 rounded-xl border border-slate-850 flex items-center justify-between">
+                    <div class="flex items-center space-x-3">
+                        <i class="fa-solid fa-file-pdf text-red-500 text-2xl flex-shrink-0"></i>
+                        <div>
+                            <span class="block text-xs font-bold text-slate-200">Supplemental Syllabus Resource</span>
+                            <span class="block text-[10px] text-slate-500">{{ lesson.doc_file.name }}</span>
+                        </div>
+                    </div>
+                    <a href="{{ lesson.doc_file.url }}" download class="px-3.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white rounded-lg text-xs font-semibold border border-slate-700 transition-colors">
+                        <i class="fa-solid fa-download mr-1"></i> Download
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Lesson Comments & Discussion Section -->
+            <div class="glass border border-slate-800 rounded-2xl p-6 sm:p-8 shadow-xl mt-6">
+                <h3 class="text-xs font-bold text-slate-400 uppercase tracking-widest border-b border-slate-850 pb-3 mb-4 flex items-center gap-2">
+                    <i class="fa-solid fa-message text-brand-400"></i>
+                    <span>Lesson Q&A & Comments ({{ lesson_comments.count }})</span>
+                </h3>
+
+                <!-- Post Comment Form -->
+                <form method="POST" action="{% url 'add_lesson_comment' course.id lesson.id %}" class="mb-6">
+                    {% csrf_token %}
+                    <div class="flex gap-3">
+                        <textarea name="content" required placeholder="Share a note, ask a question specific to this lesson, or help others..." rows="2"
+                                  class="w-full bg-slate-950 border border-slate-850 focus:border-brand-500 rounded-xl px-4 py-2.5 text-xs text-white placeholder-slate-650 outline-none resize-none custom-scrollbar"></textarea>
+                        <button type="submit" class="px-5 bg-brand-600 hover:bg-brand-500 text-white font-bold rounded-xl text-xs transition-colors shrink-0 flex items-center justify-center">
+                            Post Comment
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Comments List -->
+                <div class="space-y-4 max-h-[350px] overflow-y-auto custom-scrollbar pr-2">
+                    {% for comment in lesson_comments %}
+                    <div class="p-3.5 bg-slate-950/40 border border-slate-850 rounded-xl flex items-start gap-3">
+                        <div class="w-8 h-8 rounded-lg bg-slate-900 border border-slate-800 flex items-center justify-center text-xs font-bold text-slate-350 shrink-0">
+                            {{ comment.author.username|slice:":1"|upper }}
+                        </div>
+                        <div class="flex-grow">
+                            <div class="flex justify-between items-center">
+                                <span class="text-xs font-bold text-slate-200">{{ comment.author.username }}</span>
+                                <span class="text-[10px] text-slate-500">{{ comment.created_at|timesince }} ago</span>
+                            </div>
+                            <p class="text-xs text-slate-455 mt-1.5 leading-relaxed">{{ comment.content }}</p>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <p class="text-xs text-slate-500 italic text-center py-4">No comments posted yet for this lesson. Ask a question or share a note!</p>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- TABBED INTERACTIVE CONSOLE -->
+            <div class="glass border border-slate-800 rounded-2xl overflow-hidden shadow-xl mt-6">
+                <!-- Tab Headers -->
+                <div class="flex bg-slate-950 border-b border-slate-800 text-xs font-bold uppercase tracking-wider overflow-x-auto custom-scrollbar">
+                    <button class="tab-btn px-6 py-4 border-b-2 border-brand-500 text-brand-400 focus:outline-none flex items-center space-x-2" onclick="switchTab('flashcards', this)">
+                        <i class="fa-solid fa-bolt"></i>
+                        <span>AI Flashcards</span>
+                    </button>
+                    <button class="tab-btn px-6 py-4 border-b-2 border-transparent text-slate-400 hover:text-slate-200 focus:outline-none flex items-center space-x-2" onclick="switchTab('quizzes', this)">
+                        <i class="fa-solid fa-circle-question"></i>
+                        <span>Quizzes</span>
+                    </button>
+                    <button class="tab-btn px-6 py-4 border-b-2 border-transparent text-slate-400 hover:text-slate-200 focus:outline-none flex items-center space-x-2" onclick="switchTab('assignments', this)">
+                        <i class="fa-solid fa-file-signature"></i>
+                        <span>Assignments</span>
+                    </button>
+                    <button class="tab-btn px-6 py-4 border-b-2 border-transparent text-slate-400 hover:text-slate-200 focus:outline-none flex items-center space-x-2" onclick="switchTab('discussions', this)">
+                        <i class="fa-solid fa-comments"></i>
+                        <span>Forum</span>
+                    </button>
+                </div>
+
+                <!-- Tab Contents -->
+                <div class="p-6">
+                    <!-- 1. AI Flashcards Tab -->
+                    <div id="tab-flashcards" class="tab-content space-y-4">
+                        <h4 class="text-sm font-bold text-white mb-2">AI-Generated Revision Cards</h4>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            {% for fc in flashcards %}
+                            <div class="flip-card" onclick="this.classList.toggle('flipped')">
+                                <div class="flip-card-inner">
+                                    <!-- Front -->
+                                    <div class="flip-card-front">
+                                        <div class="text-center">
+                                            <span class="block text-[10px] text-brand-400 font-bold uppercase tracking-widest mb-2">QUESTION</span>
+                                            <p class="text-xs font-semibold leading-relaxed">{{ fc.front }}</p>
+                                        </div>
+                                    </div>
+                                    <!-- Back -->
+                                    <div class="flip-card-back">
+                                        <div class="text-center">
+                                            <span class="block text-[10px] text-brand-300 font-bold uppercase tracking-widest mb-2">ANSWER</span>
+                                            <p class="text-xs font-medium leading-relaxed">{{ fc.back }}</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% empty %}
+                            <div class="col-span-full text-center py-8 text-slate-500">
+                                <i class="fa-solid fa-lightbulb text-3xl mb-3 text-slate-700"></i>
+                                <p class="text-xs">No flashcards compiled for this course yet.</p>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <!-- 2. Quizzes Tab -->
+                    <div id="tab-quizzes" class="tab-content hidden space-y-4">
+                        <div class="flex items-center justify-between mb-4">
+                            <h4 class="text-sm font-bold text-white">Syllabus Quiz Roadmap</h4>
+                            {% if user == course.instructor or course.instructor.username == 'ai_tutor' %}
+                            <a href="{% url 'create_ai_quiz' course.id %}" class="px-3 py-1.5 bg-indigo-950/45 text-indigo-400 hover:bg-indigo-900 border border-indigo-900/35 rounded-lg text-xs font-bold transition-all">
+                                <i class="fa-solid fa-plus mr-1"></i> Generate AI Quiz
+                            </a>
+                            {% endif %}
+                        </div>
+                        <div class="space-y-3">
+                            {% for qz in quizzes %}
+                            <div class="p-4 bg-slate-900/50 rounded-xl border border-slate-850 flex items-center justify-between">
+                                <div>
+                                    <span class="block text-xs font-bold text-white">{{ qz.title }}</span>
+                                    <span class="text-[10px] text-slate-500"><i class="fa-solid fa-circle-nodes text-brand-400 mr-1"></i> Generated by AI</span>
+                                </div>
+                                <a href="{% url 'take_quiz' course.id qz.id %}" class="px-4 py-2 bg-brand-600 hover:bg-brand-500 text-white text-xs font-bold rounded-lg transition-all shadow shadow-brand-500/10">
+                                    Start Quiz
+                                </a>
+                            </div>
+                            {% empty %}
+                            <div class="text-center py-8 text-slate-500">
+                                <i class="fa-solid fa-circle-question text-3xl mb-3 text-slate-700"></i>
+                                <p class="text-xs">No active quizzes defined yet.</p>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <!-- 3. Assignments Tab -->
+                    <div id="tab-assignments" class="tab-content hidden space-y-4">
+                        <div class="flex items-center justify-between mb-4">
+                            <h4 class="text-sm font-bold text-white">Course Homework & Rubrics</h4>
+                            {% if user == course.instructor or course.instructor.username == 'ai_tutor' %}
+                            <a href="{% url 'create_assignment' course.id %}" class="px-3 py-1.5 bg-indigo-950/45 text-indigo-400 hover:bg-indigo-900 border border-indigo-900/35 rounded-lg text-xs font-bold transition-all">
+                                <i class="fa-solid fa-plus mr-1"></i> Add Assignment
+                            </a>
+                            {% endif %}
+                        </div>
+                        <div class="space-y-3">
+                            {% for asg in assignments %}
+                            <div class="p-4 bg-slate-900/50 rounded-xl border border-slate-850 flex items-center justify-between">
+                                <div>
+                                    <span class="block text-xs font-bold text-white">{{ asg.title }}</span>
+                                    <span class="block text-[10px] text-slate-400 mt-1 max-w-sm truncate">{{ asg.description }}</span>
+                                    <span class="inline-block mt-2 text-[10px] text-rose-400 font-bold"><i class="fa-solid fa-calendar mr-1"></i> Deadline: {{ asg.deadline|date:"M d, Y H:i" }}</span>
+                                </div>
+                                <a href="{% url 'submit_assignment' course.id asg.id %}" class="px-4 py-2 bg-brand-600 hover:bg-brand-500 text-white text-xs font-bold rounded-lg transition-all">
+                                    Submit Info
+                                </a>
+                            </div>
+                            {% empty %}
+                            <div class="text-center py-8 text-slate-500">
+                                <i class="fa-solid fa-file-lines text-3xl mb-3 text-slate-700"></i>
+                                <p class="text-xs">No assignments registered yet.</p>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <!-- 4. Discussions Tab -->
+                    <div id="tab-discussions" class="tab-content hidden space-y-4">
+                        <!-- Forum Form -->
+                        <div class="bg-slate-900/40 p-4 rounded-xl border border-slate-850 mb-6">
+                            <h5 class="text-xs font-bold text-slate-300 uppercase tracking-wider mb-3">Ask the Discussion Circle</h5>
+                            <form method="POST" action="{% url 'add_post' course.id %}" class="space-y-3">
+                                {% csrf_token %}
+                                <input type="text" name="title" required placeholder="Question Title (e.g., Problem with recursion base case)"
+                                       class="w-full bg-slate-950 border border-slate-850 focus:border-brand-500 rounded-lg px-3 py-2 text-white text-xs placeholder-slate-600 outline-none">
+                                <textarea name="content" rows="3" required placeholder="Elaborate details..."
+                                          class="w-full bg-slate-950 border border-slate-850 focus:border-brand-500 rounded-lg px-3 py-2 text-white text-xs placeholder-slate-650 outline-none resize-none custom-scrollbar"></textarea>
+                                <div class="flex justify-end">
+                                    <button type="submit" class="px-4 py-2 bg-brand-650 hover:bg-brand-600 text-white text-xs font-bold rounded-lg transition-colors">
+                                        Post Question
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <!-- Posts List -->
+                        <div class="space-y-3">
+                            {% for pst in posts %}
+                            <div class="p-4 bg-slate-900/30 border border-slate-850 rounded-xl flex items-start justify-between">
+                                <div>
+                                    <h4 class="text-xs font-bold text-white hover:text-brand-400 transition-colors">
+                                        <a href="{% url 'view_post' course.id pst.id %}">{{ pst.title }}</a>
+                                    </h4>
+                                    <div class="flex items-center space-x-3 text-[10px] text-slate-500 mt-2">
+                                        <span>By: {{ pst.author.username }}</span>
+                                        <span>•</span>
+                                        <span>{{ pst.created_at|date:"M d, Y" }}</span>
+                                        <span>•</span>
+                                        <span><i class="fa-solid fa-comments mr-1"></i> {{ pst.comments.count }} Replies</span>
+                                    </div>
+                                </div>
+                                <a href="{% url 'view_post' course.id pst.id %}" class="text-xs font-semibold text-brand-400 hover:text-brand-300">
+                                    View Thread
+                                </a>
+                            </div>
+                            {% empty %}
+                            <div class="text-center py-6 text-slate-500">
+                                <p class="text-xs">No discussions posted yet. Be the first!</p>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Right: AI Tutor Chat Window (3 cols on desktop, slide-out drawer on mobile) -->
+        <div id="ai-chat-sidebar" class="fixed inset-y-0 right-0 z-50 w-96 max-w-[90vw] bg-[#0c0c14] border-l border-slate-850 shadow-2xl transform translate-x-full transition-transform duration-300 ease-in-out lg:relative lg:translate-x-0 lg:w-auto lg:max-w-none lg:bg-transparent lg:border-none lg:shadow-none lg:z-auto lg:col-span-3">
+            <div class="glass border border-slate-800 rounded-2xl shadow-xl flex flex-col h-full lg:h-[600px] sticky top-20 overflow-hidden bg-slate-950/20">
+                <!-- Header -->
+                <div class="p-4 bg-slate-950 border-b border-slate-800 flex items-center justify-between bg-slate-900/40">
+                    <div class="flex items-center space-x-2">
+                        <div class="w-8 h-8 rounded-lg bg-gradient-to-tr from-brand-600 to-indigo-500 flex items-center justify-center text-white text-sm shadow-md shadow-brand-500/20">
+                            <i class="fa-solid fa-robot"></i>
+                        </div>
+                        <div>
+                            <span class="block text-xs font-bold text-white">AI Course Tutor</span>
+                            <span class="block text-[9px] text-emerald-400 font-bold uppercase tracking-wide flex items-center">
+                                <span class="h-1.5 w-1.5 rounded-full bg-emerald-400 mr-1.5 animate-pulse"></span> Online
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center gap-3">
+                        <a href="{% url 'settings_panel' %}" class="text-slate-500 hover:text-white" title="API Key Setup">
+                            <i class="fa-solid fa-circle-nodes text-xs"></i>
+                        </a>
+                        <button onclick="toggleAIChat(false)" class="lg:hidden text-slate-500 hover:text-white p-1"><i class="fa-solid fa-xmark text-base"></i></button>
+                    </div>
+                </div>
+
+                <!-- Chat Messages Logs -->
+                <div class="flex-grow overflow-y-auto p-4 space-y-4 custom-scrollbar bg-slate-950/20" id="chatLogs">
+                    
+                    <!-- Welcome greeting -->
+                    <div class="flex items-start space-x-2.5">
+                        <div class="w-6 h-6 rounded bg-brand-900/50 flex items-center justify-center text-[10px] text-brand-400 flex-shrink-0 border border-brand-850">AI</div>
+                        <div class="bg-brand-950/15 border border-brand-900/30 rounded-2xl rounded-tl-none p-3 text-slate-300 text-xs max-w-[85%] leading-relaxed">
+                            Hello! I am your AI assistant for this course. Ask me anything about recursion, data structures, or code. I have indexing access to **{{ lesson.title }}**.
+                        </div>
+                    </div>
+
+                    <!-- Previous chats if exist -->
+                    {% for msg in chat_messages %}
+                    <!-- User Msg -->
+                    <div class="flex items-start justify-end space-x-2.5">
+                        <div class="bg-slate-800/80 border border-slate-700/60 rounded-2xl rounded-tr-none p-3 text-slate-200 text-xs max-w-[85%] leading-relaxed">
+                            {{ msg.message }}
+                        </div>
+                    </div>
+                    <!-- AI Msg -->
+                    <div class="flex items-start space-x-2.5 ai-message-bubble">
+                        <div class="w-6 h-6 rounded bg-brand-900/50 flex items-center justify-center text-[10px] text-brand-400 flex-shrink-0 border border-brand-850">AI</div>
+                        <div class="bg-brand-950/15 border border-brand-900/30 rounded-2xl rounded-tl-none p-3 text-slate-300 text-xs max-w-[85%] leading-relaxed chat-markdown-content">
+                            {{ msg.response }}
+                        </div>
+                    </div>
+                    {% endfor %}
+
+                </div>
+
+                <!-- Typing indicator -->
+                <div id="typingIndicator" class="hidden px-4 py-2 text-[10px] text-slate-500 flex items-center space-x-1.5">
+                    <span class="animate-bounce">●</span>
+                    <span class="animate-bounce [animation-delay:0.2s]">●</span>
+                    <span class="animate-bounce [animation-delay:0.4s]">●</span>
+                    <span>AI Tutor is drafting response...</span>
+                </div>
+
+                <!-- Form Panel -->
+                <div class="p-3 bg-slate-950 border-t border-slate-800">
+                    <form id="chatForm" class="flex items-center space-x-2">
+                        <input type="text" id="chatInput" required autocomplete="off"
+                               class="flex-grow bg-slate-900 border border-slate-850 focus:border-brand-500 rounded-xl px-3 py-2 text-white placeholder-slate-650 outline-none text-xs"
+                               placeholder="Ask tutor something...">
+                        <button type="submit" class="w-8 h-8 rounded-xl bg-brand-600 hover:bg-brand-500 text-white flex items-center justify-center transition-colors shadow-md shadow-brand-600/20">
+                            <i class="fa-solid fa-paper-plane text-xs"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Floating Mobile Action Bar -->
+    <div class="lg:hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-30 flex gap-4 bg-slate-900/90 backdrop-blur border border-slate-800 px-4 py-2.5 rounded-full shadow-2xl">
+        <button onclick="toggleSyllabus(true)" class="flex items-center gap-2 px-4 py-1.5 bg-slate-950 border border-slate-800 text-xs font-bold text-slate-300 hover:text-white rounded-full">
+            <i class="fa-solid fa-list-check text-brand-400"></i> Syllabus
+        </button>
+        <button onclick="toggleAIChat(true)" class="flex items-center gap-2 px-4 py-1.5 bg-brand-600 text-xs font-bold text-white rounded-full shadow-lg shadow-brand-600/20">
+            <i class="fa-solid fa-robot"></i> Ask AI Tutor
+        </button>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Tab switching utility
+    function switchTab(tabId, btn) {
+        // Hide all tab contents
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.add('hidden'));
+        // Show current tab content
+        document.getElementById('tab-' + tabId).classList.remove('hidden');
+
+        // Reset all buttons style
+        document.querySelectorAll('.tab-btn').forEach(b => {
+            b.classList.remove('border-brand-500', 'text-brand-400');
+            b.classList.add('border-transparent', 'text-slate-400');
+        });
+        // Set active style
+        btn.classList.remove('border-transparent', 'text-slate-400');
+        btn.classList.add('border-brand-500', 'text-brand-400');
+    }
+
+    // Toggle mobile drawers
+    function toggleSyllabus(show) {
+        const sidebar = document.getElementById('syllabus-sidebar');
+        const overlay = document.getElementById('syllabus-overlay');
+        if (show) {
+            sidebar.classList.remove('-translate-x-full');
+            overlay.classList.remove('hidden');
+        } else {
+            sidebar.classList.add('-translate-x-full');
+            overlay.classList.add('hidden');
+        }
+    }
+
+    function toggleAIChat(show) {
+        const sidebar = document.getElementById('ai-chat-sidebar');
+        const overlay = document.getElementById('chat-overlay');
+        if (show) {
+            sidebar.classList.remove('translate-x-full');
+            overlay.classList.remove('hidden');
+            setTimeout(scrollChatDown, 120);
+        } else {
+            sidebar.classList.add('translate-x-full');
+            overlay.classList.add('hidden');
+        }
+    }
+
+    // Safe markdown parser wrapper to prevent crashes when marked.js CDN is blocked/offline
+    function safeMarked(text) {
+        if (typeof marked !== 'undefined') {
+            if (typeof marked.parse === 'function') {
+                return marked.parse(text);
+            } else if (typeof marked === 'function') {
+                return marked(text);
+            }
+        }
+        // Fallback: escape HTML and replace newlines with br, bold format (**bold** -> <strong>bold</strong>)
+        let div = document.createElement('div');
+        div.innerText = text;
+        let formatted = div.innerHTML;
+        
+        formatted = formatted.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+        formatted = formatted.replace(/\*(.*?)\*/g, '<em>$1</em>');
+        formatted = formatted.replace(/`([^`]+)`/g, '<code class="bg-slate-800 px-1 py-0.5 rounded text-rose-400 font-mono text-xs">$1</code>');
+        formatted = formatted.replace(/\n/g, '<br>');
+        return formatted;
+    }
+
+    // Parse previous messages and lesson content using marked.js
+    document.addEventListener('DOMContentLoaded', () => {
+        document.querySelectorAll('.chat-markdown-content').forEach(bubble => {
+            const rawText = bubble.innerHTML.trim();
+            bubble.innerHTML = safeMarked(rawText);
+        });
+
+        const rawLesson = document.getElementById('raw-lesson-content');
+        const lessonRendered = document.getElementById('lesson-content-rendered');
+        if (rawLesson && lessonRendered) {
+            lessonRendered.innerHTML = safeMarked(rawLesson.textContent.trim());
+        }
+
+        scrollChatDown();
+    });
+
+    // Chat scrolling utility
+    function scrollChatDown() {
+        const chatLogs = document.getElementById('chatLogs');
+        chatLogs.scrollTop = chatLogs.scrollHeight;
+    }
+
+    // AJAX post query to AI Tutor Chatbot
+    document.getElementById('chatForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const inputField = document.getElementById('chatInput');
+        const userMsg = inputField.value.trim();
+        if(!userMsg) return;
+
+        inputField.value = '';
+
+        // Append User Message bubble to log
+        const chatLogs = document.getElementById('chatLogs');
+        const userBubble = document.createElement('div');
+        userBubble.className = "flex items-start justify-end space-x-2.5";
+        userBubble.innerHTML = `
+            <div class="bg-slate-800/80 border border-slate-700/60 rounded-2xl rounded-tr-none p-3 text-slate-200 text-xs max-w-[85%] leading-relaxed">
+                ${userMsg}
+            </div>
+        `;
+        chatLogs.appendChild(userBubble);
+        scrollChatDown();
+
+        // Show typing indicator
+        const indicator = document.getElementById('typingIndicator');
+        indicator.classList.remove('hidden');
+
+        // Call backend API
+        const formData = new FormData();
+        formData.append('message', userMsg);
+        formData.append('lesson_id', "{{ lesson.id }}");
+        formData.append('csrfmiddlewaretoken', "{{ csrf_token }}");
+
+        fetch("{% url 'ai_chat_ajax' course.id %}", {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            // Hide typing indicator
+            indicator.classList.add('hidden');
+
+            if(data.status === 'success') {
+                // Append AI Response bubble to log
+                const aiBubble = document.createElement('div');
+                aiBubble.className = "flex items-start space-x-2.5";
+                
+                // Parse markdown in Javascript safely
+                const formattedHtml = safeMarked(data.response);
+
+                aiBubble.innerHTML = `
+                    <div class="w-6 h-6 rounded bg-brand-900/50 flex items-center justify-center text-[10px] text-brand-400 flex-shrink-0 border border-brand-850">AI</div>
+                    <div class="bg-brand-950/15 border border-brand-900/30 rounded-2xl rounded-tl-none p-3 text-slate-300 text-xs max-w-[85%] leading-relaxed prose prose-invert">
+                        ${formattedHtml}
+                    </div>
+                `;
+                chatLogs.appendChild(aiBubble);
+                scrollChatDown();
+            } else {
+                alert('Tutor Chatbot error: ' + data.message);
+            }
+        })
+        .catch(err => {
+            indicator.classList.add('hidden');
+            console.error(err);
+        });
+    });
+</script>
+{% endblock %}

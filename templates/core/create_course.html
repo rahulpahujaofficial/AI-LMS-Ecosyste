@@ -1,0 +1,393 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Create Course - Instructor Console{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto px-4 py-12">
+    <!-- Header -->
+    <div class="mb-8">
+        <h1 class="text-3xl font-extrabold text-white">Create New Course</h1>
+        <p class="text-slate-400 text-sm mt-1">Design a new study curriculum manually, or leverage Gemini AI to write one instantly.</p>
+    </div>
+
+    <!-- Tab Selector -->
+    <div class="flex p-1.5 bg-slate-950/70 border border-slate-850 rounded-2xl mb-8 max-w-sm">
+        <button id="tab-manual" onclick="switchTab('manual')" class="flex-1 py-2.5 px-4 text-center text-xs font-bold rounded-xl transition-all text-white bg-slate-800 shadow-md">
+            <i class="fa-solid fa-pen-nib mr-2"></i>Manual Builder
+        </button>
+        <button id="tab-ai" onclick="switchTab('ai')" class="flex-1 py-2.5 px-4 text-center text-xs font-bold rounded-xl transition-all text-slate-400 hover:text-slate-200">
+            <i class="fa-solid fa-wand-magic-sparkles mr-2 text-brand-400"></i>AI Autopilot
+        </button>
+    </div>
+
+    <!-- Manual Form Panel -->
+    <div id="panel-manual" class="glass border border-slate-800 rounded-2xl p-6 sm:p-8 shadow-xl transition-all duration-300">
+        <h2 class="text-lg font-bold text-white mb-6 flex items-center space-x-2">
+            <i class="fa-solid fa-file-signature text-brand-400 text-sm"></i>
+            <span>Course Metadata Specification</span>
+        </h2>
+        <form method="POST" action="{% url 'create_course' %}" enctype="multipart/form-data" class="space-y-6">
+            {% csrf_token %}
+
+            <div>
+                <label for="title" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Course Title</label>
+                <input type="text" name="title" id="title" required
+                       class="w-full bg-slate-900 border border-slate-850 focus:border-brand-500 focus:ring-1 focus:ring-brand-500 rounded-xl px-4 py-3 text-white placeholder-slate-600 outline-none text-sm transition-all"
+                       placeholder="e.g. Introduction to Generative AI with Django">
+            </div>
+
+            <div>
+                <label for="description" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Description</label>
+                <textarea name="description" id="description" rows="5" required
+                          class="w-full bg-slate-900 border border-slate-850 focus:border-brand-500 focus:ring-1 focus:ring-brand-500 rounded-xl px-4 py-3 text-white placeholder-slate-650 outline-none text-sm transition-all custom-scrollbar resize-none"
+                          placeholder="Provide a comprehensive course overview detailing the syllabus topics..."></textarea>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label for="category" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Category</label>
+                    <input type="text" name="category" id="category" required
+                           class="w-full bg-slate-900 border border-slate-850 focus:border-brand-500 focus:ring-1 focus:ring-brand-500 rounded-xl px-4 py-3 text-white placeholder-slate-600 outline-none text-sm transition-all"
+                           placeholder="e.g. Artificial Intelligence, Web Dev">
+                </div>
+
+                <div>
+                    <label for="difficulty_level" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Difficulty Level</label>
+                    <div class="relative">
+                        <select name="difficulty_level" id="difficulty_level" required
+                                class="w-full bg-slate-900 border border-slate-850 focus:border-brand-500 focus:ring-1 focus:ring-brand-500 rounded-xl px-4 py-3 text-white outline-none text-sm transition-all appearance-none cursor-pointer">
+                            <option value="beginner">Beginner</option>
+                            <option value="intermediate" selected>Intermediate</option>
+                            <option value="advanced">Advanced</option>
+                        </select>
+                        <div class="absolute inset-y-0 right-0 flex items-center pr-4 pointer-events-none text-slate-400">
+                            <i class="fa-solid fa-chevron-down text-xs"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label for="duration" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Duration (Hours)</label>
+                    <input type="number" name="duration" id="duration" required min="1" value="10"
+                           class="w-full bg-slate-900 border border-slate-850 focus:border-brand-500 focus:ring-1 focus:ring-brand-500 rounded-xl px-4 py-3 text-white outline-none text-sm transition-all">
+                </div>
+
+                <div>
+                    <label for="price" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Pricing (INR)</label>
+                    <input type="number" name="price" id="price" min="0" step="0.01" value="0.00"
+                           class="w-full bg-slate-900 border border-slate-850 focus:border-brand-500 focus:ring-1 focus:ring-brand-500 rounded-xl px-4 py-3 text-white outline-none text-sm transition-all">
+                </div>
+            </div>
+
+            <div>
+                <label for="thumbnail" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Course Thumbnail</label>
+                <input type="file" name="thumbnail" id="thumbnail" accept="image/*"
+                       class="w-full bg-slate-900 border border-slate-850 focus:border-brand-500 focus:ring-1 focus:ring-brand-500 rounded-xl px-4 py-3 text-slate-400 outline-none text-sm transition-all file:mr-4 file:py-1 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-brand-600 file:text-white hover:file:bg-brand-500 file:cursor-pointer">
+            </div>
+
+            <!-- Action buttons -->
+            <div class="flex items-center justify-end space-x-4 pt-4 border-t border-slate-800">
+                <a href="{% url 'dashboard' %}" class="px-5 py-2.5 bg-slate-850 hover:bg-slate-800 text-slate-400 hover:text-white rounded-xl transition-colors text-sm font-semibold border border-slate-800">
+                    Cancel
+                </a>
+                <button type="submit" class="px-6 py-2.5 bg-brand-600 hover:bg-brand-500 text-white font-bold rounded-xl transition-all shadow-lg shadow-brand-600/30 hover:scale-102 text-sm">
+                    Create and Add Lessons
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- AI Autopilot Panel -->
+    <div id="panel-ai" class="hidden glass border border-slate-850 rounded-2xl p-6 sm:p-8 shadow-xl transition-all duration-300">
+        <div class="mb-6 flex items-center space-x-3">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-600 to-indigo-500 flex items-center justify-center shadow-lg shadow-brand-500/20">
+                <i class="fa-solid fa-wand-magic-sparkles text-white text-base"></i>
+            </div>
+            <div>
+                <h2 class="text-lg font-bold text-white">AI Course Generator</h2>
+                <p class="text-xs text-slate-400">Generate a custom syllabus and lesson content in seconds</p>
+            </div>
+        </div>
+
+        <form method="POST" action="{% url 'create_course_ai' %}" onsubmit="showAiLoading()" enctype="multipart/form-data" class="space-y-6">
+            {% csrf_token %}
+            <input type="hidden" name="ai_custom_form" value="yes">
+
+            <div>
+                <label for="topic" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Syllabus Topic / Subject</label>
+                <input type="text" name="topic" id="topic" required
+                       class="w-full bg-slate-900 border border-slate-850 focus:border-brand-500 focus:ring-1 focus:ring-brand-500 rounded-xl px-4 py-3 text-white placeholder-slate-650 outline-none text-sm transition-all"
+                       placeholder="e.g. Rust Systems Programming for Beginners, Advanced Machine Learning, Ancient Indian Architecture">
+            </div>
+
+            <div>
+                <label for="ai_thumbnail" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Course Thumbnail</label>
+                <input type="file" name="thumbnail" id="ai_thumbnail" accept="image/*"
+                       class="w-full bg-slate-900 border border-slate-850 focus:border-brand-500 focus:ring-1 focus:ring-brand-500 rounded-xl px-4 py-3 text-slate-400 outline-none text-sm transition-all file:mr-4 file:py-1 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-brand-600 file:text-white hover:file:bg-brand-500 file:cursor-pointer">
+            </div>
+
+            <!-- Preset Topics (Quick Select) -->
+            <div>
+                <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-2">Quick Start Preset Topics</span>
+                <div class="flex flex-wrap gap-2">
+                    <button type="button" onclick="selectPreset('Rust Systems Programming')" class="text-xs px-3 py-1.5 rounded-lg bg-slate-850 border border-slate-800 text-slate-300 hover:border-brand-500 hover:text-white transition-all">Rust Systems Programming</button>
+                    <button type="button" onclick="selectPreset('Quantum Physics Basics')" class="text-xs px-3 py-1.5 rounded-lg bg-slate-850 border border-slate-800 text-slate-300 hover:border-brand-500 hover:text-white transition-all">Quantum Physics Basics</button>
+                    <button type="button" onclick="selectPreset('Web Development with Django')" class="text-xs px-3 py-1.5 rounded-lg bg-slate-850 border border-slate-800 text-slate-300 hover:border-brand-500 hover:text-white transition-all">Web Development with Django</button>
+                    <button type="button" onclick="selectPreset('Deep Learning & Neural Networks')" class="text-xs px-3 py-1.5 rounded-lg bg-slate-850 border border-slate-800 text-slate-300 hover:border-brand-500 hover:text-white transition-all">Deep Learning & Neural Networks</button>
+                    <button type="button" onclick="selectPreset('Financial Markets & Trading')" class="text-xs px-3 py-1.5 rounded-lg bg-slate-850 border border-slate-800 text-slate-300 hover:border-brand-500 hover:text-white transition-all">Financial Markets & Trading</button>
+                    <button type="button" onclick="selectPreset('Ancient Roman History')" class="text-xs px-3 py-1.5 rounded-lg bg-slate-850 border border-slate-800 text-slate-300 hover:border-brand-500 hover:text-white transition-all">Ancient Roman History</button>
+                </div>
+            </div>
+
+            <!-- Collapsible Advanced Options -->
+            <div class="border-t border-slate-850 pt-4">
+                <button type="button" onclick="toggleAdvancedOptions()" class="w-full flex items-center justify-between text-xs font-bold uppercase tracking-wider text-brand-400 hover:text-brand-300 transition-colors py-2">
+                    <span class="flex items-center"><i class="fa-solid fa-sliders mr-2"></i>Advanced Course Parameters (20 Configurable Settings)</span>
+                    <i id="advanced-chevron" class="fa-solid fa-chevron-down transition-transform duration-200"></i>
+                </button>
+                
+                <div id="advanced-options-grid" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4 p-4 rounded-xl bg-slate-950/45 border border-slate-850">
+                    
+                    <!-- 1. Difficulty Level -->
+                    <div>
+                        <label for="ai_difficulty_level" class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Difficulty Level</label>
+                        <select name="difficulty_level" id="ai_difficulty_level" class="w-full bg-slate-900 border border-slate-850 rounded-lg px-3 py-2 text-slate-200 text-xs focus:border-brand-500 outline-none">
+                            <option value="beginner" selected>Beginner</option>
+                            <option value="intermediate">Intermediate</option>
+                            <option value="advanced">Advanced</option>
+                        </select>
+                    </div>
+
+                    <!-- 2. Number of Lessons -->
+                    <div>
+                        <label for="ai_num_lessons" class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Chapters / Lessons Count</label>
+                        <select name="num_lessons" id="ai_num_lessons" class="w-full bg-slate-900 border border-slate-850 rounded-lg px-3 py-2 text-slate-200 text-xs focus:border-brand-500 outline-none">
+                            <option value="3" selected>3 Chapters</option>
+                            <option value="5">5 Chapters</option>
+                            <option value="8">8 Chapters</option>
+                            <option value="10">10 Chapters</option>
+                        </select>
+                    </div>
+
+                    <!-- 3. Tone of Content -->
+                    <div>
+                        <label for="ai_tone" class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Syllabus Tone / Style</label>
+                        <select name="tone" id="ai_tone" class="w-full bg-slate-900 border border-slate-850 rounded-lg px-3 py-2 text-slate-200 text-xs focus:border-brand-500 outline-none">
+                            <option value="conversational" selected>Conversational & Engaging</option>
+                            <option value="academic">Academic & Formal</option>
+                            <option value="technical">Code-Heavy & Technical</option>
+                            <option value="brief">Brief & Concise Outline</option>
+                        </select>
+                    </div>
+
+                    <!-- 4. Language -->
+                    <div>
+                        <label for="ai_language" class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Primary Language</label>
+                        <select name="language" id="ai_language" class="w-full bg-slate-900 border border-slate-850 rounded-lg px-3 py-2 text-slate-200 text-xs focus:border-brand-500 outline-none">
+                            <option value="English" selected>English</option>
+                            <option value="Spanish">Spanish (Español)</option>
+                            <option value="French">French (Français)</option>
+                            <option value="German">German (Deutsch)</option>
+                            <option value="Hindi">Hindi (हिन्दी)</option>
+                            <option value="Japanese">Japanese (日本語)</option>
+                        </select>
+                    </div>
+
+                    <!-- 5. Duration (Hours) -->
+                    <div>
+                        <label for="ai_duration" class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Estimated Duration (Hours)</label>
+                        <input type="number" name="duration" id="ai_duration" min="1" max="100" value="10" class="w-full bg-slate-900 border border-slate-850 rounded-lg px-3 py-2 text-slate-200 text-xs focus:border-brand-500 outline-none">
+                    </div>
+
+                    <!-- 6. Primary Goal -->
+                    <div>
+                        <label for="ai_goal" class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Primary Learning Goal</label>
+                        <select name="goal" id="ai_goal" class="w-full bg-slate-900 border border-slate-850 rounded-lg px-3 py-2 text-slate-200 text-xs focus:border-brand-500 outline-none">
+                            <option value="building projects" selected>Learn by Building Projects</option>
+                            <option value="certification">Prepare for Certification</option>
+                            <option value="theoretical foundations">Theoretical Foundations</option>
+                        </select>
+                    </div>
+
+                    <!-- 7. Prerequisites -->
+                    <div>
+                        <label for="ai_prerequisites" class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Target Prerequisites</label>
+                        <select name="prerequisites" id="ai_prerequisites" class="w-full bg-slate-900 border border-slate-850 rounded-lg px-3 py-2 text-slate-200 text-xs focus:border-brand-500 outline-none">
+                            <option value="None" selected>None (No coding/math required)</option>
+                            <option value="Basic programming or algebra">Basic Familiarity</option>
+                            <option value="Advanced technical background">Advanced Background</option>
+                        </select>
+                    </div>
+
+                    <!-- 8. Key Skill Focus -->
+                    <div>
+                        <label for="ai_focus_skills" class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Key Skill Focus</label>
+                        <select name="focus_skills" id="ai_focus_skills" class="w-full bg-slate-900 border border-slate-850 rounded-lg px-3 py-2 text-slate-200 text-xs focus:border-brand-500 outline-none">
+                            <option value="Problem Solving" selected>Problem Solving & Logic</option>
+                            <option value="System Architecture">System Architecture & Design</option>
+                            <option value="Syntax and Mechanics">Syntax and Rules</option>
+                            <option value="Core Theoretical Foundations">Theoretical Foundations</option>
+                        </select>
+                    </div>
+
+                    <!-- 9. AI Tutor Persona Vibe -->
+                    <div>
+                        <label for="ai_tutor_vibe" class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">AI Tutor Persona Vibe</label>
+                        <select name="tutor_vibe" id="ai_tutor_vibe" class="w-full bg-slate-900 border border-slate-850 rounded-lg px-3 py-2 text-slate-200 text-xs focus:border-brand-500 outline-none">
+                            <option value="helpful peer" selected>Helpful Peer & Mentor</option>
+                            <option value="strict professor">Strict Professor</option>
+                            <option value="code ninja">Code Ninja / Explainer</option>
+                            <option value="explain like I'm 5">ELI5 Explainer</option>
+                        </select>
+                    </div>
+
+                    <!-- 10. Depth of Study -->
+                    <div>
+                        <label for="ai_depth" class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Depth of Study</label>
+                        <select name="depth" id="ai_depth" class="w-full bg-slate-900 border border-slate-850 rounded-lg px-3 py-2 text-slate-200 text-xs focus:border-brand-500 outline-none">
+                            <option value="introductory">Introductory</option>
+                            <option value="deep-dive" selected>Deep-Dive</option>
+                            <option value="fast-track">Fast-Track Summary</option>
+                        </select>
+                    </div>
+
+                    <!-- 11. Target Industry -->
+                    <div>
+                        <label for="ai_industry" class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Target Industry / Domain Focus</label>
+                        <select name="industry" id="ai_industry" class="w-full bg-slate-900 border border-slate-850 rounded-lg px-3 py-2 text-slate-200 text-xs focus:border-brand-500 outline-none">
+                            <option value="software engineering" selected>Software & Systems</option>
+                            <option value="data science & research">Data & Scientific Research</option>
+                            <option value="business & product management">Business & Operations</option>
+                            <option value="creative arts & storytelling">Creative & Humanities</option>
+                        </select>
+                    </div>
+
+                    <!-- 12. Lesson Layout Style -->
+                    <div>
+                        <label for="ai_layout_style" class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Lesson Content Layout</label>
+                        <select name="layout_style" id="ai_layout_style" class="w-full bg-slate-900 border border-slate-850 rounded-lg px-3 py-2 text-slate-200 text-xs focus:border-brand-500 outline-none">
+                            <option value="prose" selected>Prose paragraphs & Examples</option>
+                            <option value="step-by-step">Step-by-Step Instructions</option>
+                            <option value="slide-deck">Slide-Deck styled Bullet points</option>
+                        </select>
+                    </div>
+
+                    <!-- Toggles Grid (13-20) -->
+                    <div class="col-span-1 sm:col-span-2 grid grid-cols-2 gap-3 mt-2 border-t border-slate-850 pt-3">
+                        <label class="flex items-center space-x-2 text-xs text-slate-300 select-none">
+                            <input type="checkbox" name="generate_flashcards" value="yes" checked class="rounded bg-slate-900 border-slate-800 text-brand-600 focus:ring-brand-500">
+                            <span>Auto Flashcards (13)</span>
+                        </label>
+                        <label class="flex items-center space-x-2 text-xs text-slate-300 select-none">
+                            <input type="checkbox" name="generate_quiz" value="yes" checked class="rounded bg-slate-900 border-slate-800 text-brand-600 focus:ring-brand-500">
+                            <span>Auto Quiz (14)</span>
+                        </label>
+                        <label class="flex items-center space-x-2 text-xs text-slate-300 select-none">
+                            <input type="checkbox" name="generate_assignment" value="yes" checked class="rounded bg-slate-900 border-slate-800 text-brand-600 focus:ring-brand-500">
+                            <span>Auto Assignment (15)</span>
+                        </label>
+                        <label class="flex items-center space-x-2 text-xs text-slate-300 select-none">
+                            <input type="checkbox" name="include_exercises" value="yes" checked class="rounded bg-slate-900 border-slate-800 text-brand-600 focus:ring-brand-500">
+                            <span>Practice Exercises (16)</span>
+                        </label>
+                        <label class="flex items-center space-x-2 text-xs text-slate-300 select-none">
+                            <input type="checkbox" name="code_snippets" value="yes" checked class="rounded bg-slate-900 border-slate-800 text-brand-600 focus:ring-brand-500">
+                            <span>Code / Math Snippets (17)</span>
+                        </label>
+                        <label class="flex items-center space-x-2 text-xs text-slate-300 select-none">
+                            <input type="checkbox" name="case_studies" value="yes" checked class="rounded bg-slate-900 border-slate-800 text-brand-600 focus:ring-brand-500">
+                            <span>Real-world Cases (18)</span>
+                        </label>
+                        <label class="flex items-center space-x-2 text-xs text-slate-300 select-none">
+                            <input type="checkbox" name="discussion_prompts" value="yes" checked class="rounded bg-slate-900 border-slate-800 text-brand-600 focus:ring-brand-500">
+                            <span>Discussion Starters (19)</span>
+                        </label>
+                        <label class="flex items-center space-x-2 text-xs text-slate-300 select-none">
+                            <input type="checkbox" name="gamified" value="yes" checked class="rounded bg-slate-900 border-slate-800 text-brand-600 focus:ring-brand-500">
+                            <span>XP & Gamification (20)</span>
+                        </label>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Guidance Info -->
+            <div class="p-4 bg-slate-950/60 border border-slate-850 rounded-xl flex items-start space-x-3 text-xs text-slate-400 leading-relaxed">
+                <i class="fa-solid fa-circle-info text-brand-400 mt-0.5 text-sm flex-shrink-0"></i>
+                <div>
+                    <span class="font-bold text-slate-300 block mb-1">How AI Autopilot Works:</span>
+                    Google Gemini uses advanced metadata to formulate a fitting Course Title, write an overview description, determine classifications, 
+                    and draft the requested lessons loaded with comprehensive materials.
+                </div>
+            </div>
+
+            <!-- Loading overlay indicator -->
+            <div id="ai-loading-indicator" class="hidden p-5 bg-brand-950/15 border border-brand-900/30 rounded-xl text-center space-y-3">
+                <div class="flex items-center justify-center space-x-2">
+                    <i class="fa-solid fa-circle-notch fa-spin text-brand-400 text-lg"></i>
+                    <span class="font-semibold text-brand-300 text-sm">Drafting curriculum and lesson modules...</span>
+                </div>
+                <p class="text-[10px] text-slate-500 leading-snug">Gemini is structuring syllabus guidelines, writing full educational texts, and saving data. Please do not close or reload this window.</p>
+            </div>
+
+            <!-- Action buttons -->
+            <div class="flex items-center justify-end space-x-4 pt-4 border-t border-slate-800">
+                <a href="{% url 'dashboard' %}" class="px-5 py-2.5 bg-slate-850 hover:bg-slate-800 text-slate-400 hover:text-white rounded-xl transition-colors text-sm font-semibold border border-slate-800">
+                    Cancel
+                </a>
+                <button type="submit" id="btn-submit-ai" class="px-6 py-2.5 bg-gradient-to-r from-brand-600 to-indigo-600 hover:from-brand-500 hover:to-indigo-500 text-white font-bold rounded-xl transition-all shadow-lg shadow-brand-500/20 hover:scale-102 text-sm flex items-center space-x-2">
+                    <i class="fa-solid fa-wand-magic-sparkles text-xs"></i>
+                    <span>Generate Complete Course</span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function selectPreset(val) {
+        document.getElementById('topic').value = val;
+    }
+
+    function toggleAdvancedOptions() {
+        const grid = document.getElementById('advanced-options-grid');
+        const chevron = document.getElementById('advanced-chevron');
+        if (grid.classList.contains('hidden')) {
+            grid.classList.remove('hidden');
+            chevron.classList.add('rotate-180');
+        } else {
+            grid.classList.add('hidden');
+            chevron.classList.remove('rotate-180');
+        }
+    }
+
+    function switchTab(type) {
+        const tabManual = document.getElementById('tab-manual');
+        const tabAi = document.getElementById('tab-ai');
+        const panelManual = document.getElementById('panel-manual');
+        const panelAi = document.getElementById('panel-ai');
+
+        if (type === 'manual') {
+            tabManual.className = "flex-1 py-2.5 px-4 text-center text-xs font-bold rounded-xl transition-all text-white bg-slate-800 shadow-md";
+            tabAi.className = "flex-1 py-2.5 px-4 text-center text-xs font-bold rounded-xl transition-all text-slate-400 hover:text-slate-200";
+            panelManual.classList.remove('hidden');
+            panelAi.classList.add('hidden');
+        } else {
+            tabAi.className = "flex-1 py-2.5 px-4 text-center text-xs font-bold rounded-xl transition-all text-white bg-slate-800 shadow-md";
+            tabManual.className = "flex-1 py-2.5 px-4 text-center text-xs font-bold rounded-xl transition-all text-slate-400 hover:text-slate-200";
+            panelAi.classList.remove('hidden');
+            panelManual.classList.add('hidden');
+        }
+    }
+
+    function showAiLoading() {
+        document.getElementById('ai-loading-indicator').classList.remove('hidden');
+        const submitBtn = document.getElementById('btn-submit-ai');
+        submitBtn.disabled = true;
+        submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
+        submitBtn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin text-xs"></i> <span>Processing...</span>`;
+    }
+</script>
+{% endblock %}

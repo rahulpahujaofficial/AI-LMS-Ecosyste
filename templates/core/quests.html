@@ -1,0 +1,188 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Quest & Achievement Center - AI-LMS Platform{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    
+    <!-- User Level Overview Hero -->
+    <div class="glass border border-slate-850 rounded-3xl p-6 sm:p-8 shadow-xl bg-gradient-to-r from-slate-900 via-slate-950 to-indigo-950/40 relative overflow-hidden mb-8">
+        <div class="absolute top-0 right-0 w-64 h-64 bg-brand-500/10 rounded-full blur-3xl -z-10"></div>
+        <div class="absolute bottom-0 left-12 w-48 h-48 bg-indigo-500/5 rounded-full blur-3xl -z-10"></div>
+        
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <!-- Level Circle -->
+            <div class="flex items-center gap-5">
+                <div class="w-20 h-20 rounded-2xl bg-gradient-to-tr from-brand-600 to-indigo-500 flex flex-col items-center justify-center shadow-lg shadow-brand-500/25 border border-white/10">
+                    <span class="text-[10px] font-black text-brand-200 uppercase tracking-widest leading-none">Level</span>
+                    <span class="text-3xl font-extrabold text-white leading-none mt-1">{{ level }}</span>
+                </div>
+                <div>
+                    <h2 class="text-xl font-bold text-white">Quest & Gamification Center</h2>
+                    <p class="text-xs text-slate-400 mt-1">Unlock badges, track daily focus quests, and climb the Global Leaderboard.</p>
+                </div>
+            </div>
+            
+            <!-- XP Progress and Streak -->
+            <div class="flex-grow max-w-md md:text-right space-y-3">
+                <div class="flex justify-between items-center text-xs">
+                    <span class="text-slate-400">XP Progress in Level</span>
+                    <span class="text-white font-bold">{{ xp_in_level }} / 100 XP</span>
+                </div>
+                <div class="w-full bg-slate-900 border border-slate-850 h-3 rounded-full overflow-hidden">
+                    <div class="bg-gradient-to-r from-brand-500 to-indigo-500 h-full rounded-full transition-all duration-500" style="width: {{ xp_in_level }}%;"></div>
+                </div>
+                <div class="flex flex-wrap md:justify-end gap-3 pt-1">
+                    <span class="text-[10px] text-amber-500 font-bold bg-amber-500/10 border border-amber-500/20 px-2 py-0.5 rounded-lg flex items-center gap-1">
+                        <i class="fa-solid fa-fire text-orange-500 animate-pulse"></i> {{ user.profile.streak }} Day Streak
+                    </span>
+                    <span class="text-[10px] text-violet-400 font-bold bg-violet-500/10 border border-violet-500/20 px-2 py-0.5 rounded-lg flex items-center gap-1">
+                        <i class="fa-solid fa-trophy text-[9px]"></i> {{ user.profile.xp_points }} Total XP
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Active Quests (Left) vs Achievements Cabinet (Right) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        
+        <!-- Active Daily Quests (5 Cols) -->
+        <div class="lg:col-span-5 space-y-6">
+            <div class="glass border border-slate-850 rounded-2xl p-6 bg-gradient-to-b from-slate-900 to-slate-950">
+                <h3 class="text-xs font-bold text-slate-400 uppercase tracking-widest border-b border-slate-850 pb-3 mb-4 flex items-center gap-2">
+                    <i class="fa-solid fa-calendar-check text-brand-400 text-sm"></i> Active Learning Quests
+                </h3>
+                
+                <div class="space-y-4">
+                    <!-- Quest 1 -->
+                    <div class="p-3 bg-slate-950/40 border border-slate-850 rounded-xl flex items-start justify-between gap-3">
+                        <div class="flex items-start gap-3">
+                            <input type="checkbox" onchange="completeQuest(this, 20, 'pomodoro_focus')" 
+                                   class="mt-0.5 rounded border-slate-800 bg-slate-900 text-brand-600 focus:ring-brand-500 focus:ring-offset-slate-950 w-4 h-4 cursor-pointer"
+                                   {% if 'pomodoro_focus' in completed_today %}checked disabled{% endif %}>
+                            <div>
+                                <span class="block text-xs font-bold text-slate-200">Daily Pomodoro Focus</span>
+                                <span class="text-[10px] text-slate-400 block mt-0.5">Focus for 25 minutes in the Virtual Study Space.</span>
+                            </div>
+                        </div>
+                        <span class="text-[10px] text-emerald-400 font-bold bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded flex-shrink-0">+20 XP</span>
+                    </div>
+
+                    <!-- Quest 2 -->
+                    <div class="p-3 bg-slate-950/40 border border-slate-850 rounded-xl flex items-start justify-between gap-3">
+                        <div class="flex items-start gap-3">
+                            <input type="checkbox" onchange="completeQuest(this, 15, 'flashcard_review')" 
+                                   class="mt-0.5 rounded border-slate-800 bg-slate-900 text-brand-600 focus:ring-brand-500 focus:ring-offset-slate-950 w-4 h-4 cursor-pointer"
+                                   {% if 'flashcard_review' in completed_today %}checked disabled{% endif %}>
+                            <div>
+                                <span class="block text-xs font-bold text-slate-200">AI Flashcard Review</span>
+                                <span class="text-[10px] text-slate-400 block mt-0.5">Generate and review a custom deck on any topic.</span>
+                            </div>
+                        </div>
+                        <span class="text-[10px] text-emerald-400 font-bold bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded flex-shrink-0">+15 XP</span>
+                    </div>
+
+                    <!-- Quest 3 -->
+                    <div class="p-3 bg-slate-950/40 border border-slate-850 rounded-xl flex items-start justify-between gap-3">
+                        <div class="flex items-start gap-3">
+                            <input type="checkbox" onchange="completeQuest(this, 30, 'syllabus_completion')" 
+                                   class="mt-0.5 rounded border-slate-800 bg-slate-900 text-brand-600 focus:ring-brand-500 focus:ring-offset-slate-950 w-4 h-4 cursor-pointer"
+                                   {% if 'syllabus_completion' in completed_today %}checked disabled{% endif %}>
+                            <div>
+                                <span class="block text-xs font-bold text-slate-200">Syllabus Completion</span>
+                                <span class="text-[10px] text-slate-400 block mt-0.5">Review a course syllabus and complete a lesson.</span>
+                            </div>
+                        </div>
+                        <span class="text-[10px] text-emerald-400 font-bold bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded flex-shrink-0">+30 XP</span>
+                    </div>
+
+                    <!-- Quest 4 -->
+                    <div class="p-3 bg-slate-950/40 border border-slate-850 rounded-xl flex items-start justify-between gap-3">
+                        <div class="flex items-start gap-3">
+                            <input type="checkbox" onchange="completeQuest(this, 50, 'quiz_assessment')" 
+                                   class="mt-0.5 rounded border-slate-800 bg-slate-900 text-brand-600 focus:ring-brand-500 focus:ring-offset-slate-950 w-4 h-4 cursor-pointer"
+                                   {% if 'quiz_assessment' in completed_today %}checked disabled{% endif %}>
+                            <div>
+                                <span class="block text-xs font-bold text-slate-200">AI Quiz Assessment</span>
+                                <span class="text-[10px] text-slate-400 block mt-0.5">Attempt and pass an AI generated course quiz.</span>
+                            </div>
+                        </div>
+                        <span class="text-[10px] text-emerald-400 font-bold bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded flex-shrink-0">+50 XP</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Achievements Cabinet (7 Cols) -->
+        <div class="lg:col-span-7 space-y-6">
+            <div class="glass border border-slate-850 rounded-2xl p-6 bg-gradient-to-b from-slate-900 to-slate-950">
+                <h3 class="text-xs font-bold text-slate-400 uppercase tracking-widest border-b border-slate-850 pb-3 mb-6 flex items-center gap-2">
+                    <i class="fa-solid fa-medal text-brand-400 text-sm"></i> Achievement Badge Cabinet
+                </h3>
+                
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    {% for badge in all_achievements %}
+                    <div class="p-4 border rounded-2xl transition-all relative overflow-hidden bg-slate-950/40 flex items-start gap-3
+                                {% if badge.unlocked %}border-brand-600/35 hover:border-brand-500 shadow-lg shadow-brand-500/5{% else %}border-slate-850 opacity-55 grayscale{% endif %}">
+                        
+                        <!-- Badge icon -->
+                        <div class="w-12 h-12 rounded-xl bg-gradient-to-tr {{ badge.color }} flex items-center justify-center flex-shrink-0 text-xl shadow-lg border border-white/5">
+                            {{ badge.icon }}
+                        </div>
+                        
+                        <div>
+                            <span class="block text-xs font-bold text-slate-200">{{ badge.name }}</span>
+                            <p class="text-[10px] text-slate-400 leading-snug mt-1">{{ badge.desc }}</p>
+                            
+                            {% if badge.unlocked %}
+                            <span class="text-[9px] font-bold text-brand-400 mt-2 block uppercase tracking-wider"><i class="fa-solid fa-lock-open mr-1"></i> Unlocked</span>
+                            {% else %}
+                            <span class="text-[9px] font-semibold text-slate-500 mt-2 block uppercase tracking-wider"><i class="fa-solid fa-lock mr-1"></i> Locked</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    function completeQuest(chk, xp, questKey) {
+        if (chk.checked) {
+            chk.disabled = true;
+            
+            fetch("{% url 'complete_quest_ajax' %}", {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': '{{ csrf_token }}'
+                },
+                body: JSON.stringify({
+                    'quest_key': questKey
+                })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    alert(`Quest Completed! You earned +${xp} XP points!`);
+                    window.location.reload();
+                } else {
+                    alert('Error: ' + data.error);
+                    chk.disabled = false;
+                    chk.checked = false;
+                }
+            })
+            .catch(err => {
+                console.error(err);
+                alert('Connection error occurred.');
+                chk.disabled = false;
+                chk.checked = false;
+            });
+        }
+    }
+</script>
+{% endblock %}

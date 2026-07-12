@@ -1,0 +1,974 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Virtual AI Study Space - AI-LMS Platform{% endblock %}
+
+{% block extra_head %}
+<!-- Marked.js — fast markdown parser -->
+<script src="https://cdn.jsdelivr.net/npm/marked@12/marked.min.js"></script>
+<style>
+  /* Markdown prose styles scoped to AI chat bubbles */
+  .ai-markdown { font-size: 0.75rem; line-height: 1.65; color: #cbd5e1; }
+  .ai-markdown p  { margin: 0.35em 0; }
+  .ai-markdown h1,.ai-markdown h2 { font-size: 0.85rem; font-weight: 700; color: #e2e8f0; margin: 0.6em 0 0.25em; }
+  .ai-markdown h3,.ai-markdown h4 { font-size: 0.78rem; font-weight: 600; color: #e2e8f0; margin: 0.5em 0 0.2em; }
+  .ai-markdown strong { color: #f1f5f9; font-weight: 700; }
+  .ai-markdown em { color: #94a3b8; font-style: italic; }
+  .ai-markdown ul,.ai-markdown ol { padding-left: 1.25em; margin: 0.35em 0; }
+  .ai-markdown li { margin: 0.15em 0; }
+  .ai-markdown code {
+    background: rgba(79,98,255,0.12); border: 1px solid rgba(79,98,255,0.2);
+    border-radius: 4px; padding: 0.1em 0.35em;
+    font-family: 'JetBrains Mono', 'Fira Code', monospace; font-size: 0.7rem; color: #a5b4fc;
+  }
+  .ai-markdown pre {
+    background: #0f172a; border: 1px solid #1e293b; border-radius: 10px;
+    padding: 0.85em 1em; margin: 0.6em 0; overflow-x: auto;
+  }
+  .ai-markdown pre code {
+    background: none; border: none; padding: 0;
+    font-size: 0.68rem; color: #7dd3fc; white-space: pre;
+  }
+  .ai-markdown blockquote {
+    border-left: 3px solid #4f62ff; padding-left: 0.75em;
+    color: #94a3b8; margin: 0.4em 0; font-style: italic;
+  }
+  .ai-markdown a { color: #818cf8; text-decoration: underline; }
+  .ai-markdown hr { border-color: #1e293b; margin: 0.5em 0; }
+  .ai-markdown table { border-collapse: collapse; width: 100%; margin: 0.5em 0; font-size: 0.7rem; }
+  .ai-markdown th { background: #1e293b; color: #e2e8f0; padding: 0.3em 0.6em; border: 1px solid #334155; }
+  .ai-markdown td { padding: 0.25em 0.6em; border: 1px solid #1e293b; color: #cbd5e1; }
+
+  /* Breathing animation */
+  @keyframes breathe {
+    0%, 100% { transform: scale(1); background-color: rgba(79, 98, 255, 0.15); box-shadow: 0 0 10px rgba(79, 98, 255, 0.2); }
+    33% { transform: scale(1.4); background-color: rgba(79, 98, 255, 0.35); box-shadow: 0 0 30px rgba(79, 98, 255, 0.5); }
+    66% { transform: scale(1.4); background-color: rgba(79, 98, 255, 0.35); box-shadow: 0 0 30px rgba(79, 98, 255, 0.5); }
+  }
+  .breathing-circle-active {
+    animation: breathe 12s infinite ease-in-out;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div id="study-space-container" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 transition-all duration-500 bg-gradient-to-b from-slate-950 to-slate-900">
+    
+    <!-- Top Row: Title, Theme Selector & Real-time Session Analytics -->
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
+        <div>
+            <h1 class="text-3xl font-extrabold text-white tracking-tight flex items-center gap-3">
+                <span class="p-2.5 rounded-xl bg-brand-600/10 border border-brand-500/20 text-brand-400">
+                    <i class="fa-solid fa-hourglass-half"></i>
+                </span>
+                Virtual AI Study Space
+            </h1>
+            <p class="text-sm text-slate-400 mt-2">Your premium distraction-free zone, powered by binaural frequency tuning, study tracking, and companion AI.</p>
+        </div>
+        
+        <!-- Feature 10: Study Space Theme Changer -->
+        <div class="flex items-center gap-2 bg-slate-900/80 border border-slate-800 p-2 rounded-xl">
+            <span class="text-[10px] uppercase font-bold text-slate-500 mr-2">Theme:</span>
+            <button onclick="changeTheme('space')" class="w-5 h-5 rounded-full bg-slate-950 border border-slate-700 active:scale-95" title="Dark Space"></button>
+            <button onclick="changeTheme('cyber')" class="w-5 h-5 rounded-full bg-pink-600 border border-pink-400 active:scale-95" title="Cyberpunk Neon"></button>
+            <button onclick="changeTheme('forest')" class="w-5 h-5 rounded-full bg-emerald-800 border border-emerald-500 active:scale-95" title="Cyber Forest"></button>
+            <button onclick="changeTheme('sunset')" class="w-5 h-5 rounded-full bg-amber-700 border border-amber-500 active:scale-95" title="Sunset Crimson"></button>
+        </div>
+    </div>
+
+    <!-- Feature 3: Session Analytics & Stats Tracker -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+        <div class="glass border border-slate-850 rounded-xl p-4 bg-slate-900/30">
+            <span class="block text-[10px] font-bold text-slate-500 uppercase tracking-widest">Focus Duration</span>
+            <span id="stat-focus-time" class="text-xl font-bold text-brand-400">0 mins</span>
+        </div>
+        <div class="glass border border-slate-850 rounded-xl p-4 bg-slate-900/30">
+            <span class="block text-[10px] font-bold text-slate-500 uppercase tracking-widest">Sessions Completed</span>
+            <span id="stat-sessions" class="text-xl font-bold text-emerald-400">0</span>
+        </div>
+        <div class="glass border border-slate-850 rounded-xl p-4 bg-slate-900/30">
+            <span class="block text-[10px] font-bold text-slate-500 uppercase tracking-widest">Tasks Finished</span>
+            <span id="stat-tasks" class="text-xl font-bold text-amber-400">0</span>
+        </div>
+        <div class="glass border border-slate-850 rounded-xl p-4 bg-slate-900/30">
+            <span class="block text-[10px] font-bold text-slate-500 uppercase tracking-widest">Cards Created</span>
+            <span id="stat-cards" class="text-xl font-bold text-purple-400">0</span>
+        </div>
+    </div>
+
+    <!-- Main Workspace Grid (3 Columns) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        
+        <!-- Left Column: Controls, Audio & Breathing (Col-span 4) -->
+        <div class="lg:col-span-4 space-y-6">
+            
+            <!-- Pomodoro Focus Timer & Goal Setter -->
+            <div class="glass border border-slate-850 rounded-2xl p-6 shadow-xl relative overflow-hidden text-center bg-gradient-to-b from-slate-900 to-slate-950">
+                <div class="absolute top-0 right-0 w-32 h-32 bg-brand-500/5 rounded-full blur-3xl -z-10"></div>
+                <h3 class="text-xs font-bold text-slate-405 uppercase tracking-widest mb-4">Pomodoro Focus Timer</h3>
+                
+                <!-- Modes -->
+                <div class="flex justify-center gap-2 mb-6">
+                    <button onclick="setTimerMode('focus')" id="mode-focus" class="px-3 py-1.5 rounded-lg text-[11px] font-bold bg-brand-600 text-white shadow-lg transition-all">Focus</button>
+                    <button onclick="setTimerMode('short')" id="mode-short" class="px-3 py-1.5 rounded-lg text-[11px] font-bold bg-slate-950 text-slate-400 border border-slate-850 hover:text-white transition-all">Short Break</button>
+                    <button onclick="setTimerMode('long')" id="mode-long" class="px-3 py-1.5 rounded-lg text-[11px] font-bold bg-slate-950 text-slate-400 border border-slate-850 hover:text-white transition-all">Long Break</button>
+                </div>
+                
+                <!-- Display -->
+                <div class="my-6 relative inline-flex items-center justify-center">
+                    <svg class="w-40 h-40 transform -rotate-90">
+                        <circle cx="80" cy="80" r="72" stroke="#1e293b" stroke-width="5" fill="transparent" />
+                        <circle id="timer-progress" cx="80" cy="80" r="72" stroke="#4f62ff" stroke-width="5" fill="transparent" 
+                                stroke-dasharray="452" stroke-dashoffset="0" stroke-linecap="round" class="transition-all duration-1000" />
+                    </svg>
+                    <div class="absolute inset-0 flex flex-col items-center justify-center">
+                        <span id="timer-display" class="text-3xl font-extrabold text-white font-mono tracking-wider">25:00</span>
+                        <span id="timer-status" class="text-[9px] text-brand-400 font-bold uppercase tracking-wider mt-1">Ready</span>
+                    </div>
+                </div>
+                
+                <!-- Controls -->
+                <div class="flex justify-center gap-3">
+                    <button id="timer-start" onclick="toggleTimer()" class="px-5 py-2.5 bg-brand-600 hover:bg-brand-500 text-white font-bold text-xs rounded-xl transition-all shadow-lg flex items-center gap-2">
+                        <i class="fa-solid fa-play text-[10px]"></i> <span>Start Focus</span>
+                    </button>
+                    <button onclick="resetTimer()" class="px-4 py-2.5 bg-slate-950 border border-slate-850 hover:border-slate-700 text-slate-300 font-semibold text-xs rounded-xl transition-colors">
+                        Reset
+                    </button>
+                </div>
+            </div>
+
+            <!-- Feature 7: Zen Sound Mixer & Feature 8: Binaural Beats Focus Tuner -->
+            <div class="glass border border-slate-850 rounded-2xl p-6 shadow-xl bg-gradient-to-b from-slate-900 to-slate-950">
+                <h3 class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-4">Soundscape Mixer</h3>
+                
+                <!-- Binaural Beats Tuner -->
+                <div class="p-3 bg-slate-950/60 border border-slate-850/80 rounded-xl mb-4">
+                    <span class="block text-[10px] font-bold text-slate-450 uppercase tracking-wider mb-2">Binaural Beats Tuner</span>
+                    <div class="grid grid-cols-3 gap-1.5 mb-3">
+                        <button id="beat-alpha" onclick="toggleBinaural('alpha')" class="px-2 py-1 bg-slate-900 border border-slate-800 text-[9px] font-bold rounded text-slate-400 hover:text-white transition-colors">Alpha (10Hz)</button>
+                        <button id="beat-beta" onclick="toggleBinaural('beta')" class="px-2 py-1 bg-slate-900 border border-slate-800 text-[9px] font-bold rounded text-slate-400 hover:text-white transition-colors">Beta (20Hz)</button>
+                        <button id="beat-theta" onclick="toggleBinaural('theta')" class="px-2 py-1 bg-slate-900 border border-slate-800 text-[9px] font-bold rounded text-slate-400 hover:text-white transition-colors">Theta (6Hz)</button>
+                    </div>
+                    <div id="binaural-active-msg" class="text-[9px] text-slate-500 italic text-center">Binaural beats currently: Offline</div>
+                </div>
+
+                <!-- Ambient Sliders -->
+                <div class="space-y-4">
+                    <!-- Lofi Beats -->
+                    <div class="p-3 rounded-xl bg-slate-950/40 border border-slate-850/80 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                <span class="w-6 h-6 rounded bg-indigo-500/10 flex items-center justify-center text-indigo-400 text-xs"><i class="fa-solid fa-music"></i></span>
+                                <span class="text-xs font-bold text-slate-200">Lofi Beats</span>
+                            </div>
+                            <button onclick="toggleAudio('lofi')" id="btn-audio-lofi" class="w-6 h-6 rounded bg-slate-900 border border-slate-850 text-slate-400 flex items-center justify-center"><i class="fa-solid fa-play text-[9px]"></i></button>
+                        </div>
+                        <input type="range" id="vol-lofi" min="0" max="1" step="0.05" value="0.35" oninput="adjustVolume('lofi', this.value)" class="w-full h-1 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-indigo-500">
+                    </div>
+                    <!-- Ambient Rain -->
+                    <div class="p-3 rounded-xl bg-slate-950/40 border border-slate-850/80 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                <span class="w-6 h-6 rounded bg-blue-500/10 flex items-center justify-center text-blue-400 text-xs"><i class="fa-solid fa-cloud-showers-water"></i></span>
+                                <span class="text-xs font-bold text-slate-200">Cosy Rain</span>
+                            </div>
+                            <button onclick="toggleAudio('rain')" id="btn-audio-rain" class="w-6 h-6 rounded bg-slate-900 border border-slate-850 text-slate-400 flex items-center justify-center"><i class="fa-solid fa-play text-[9px]"></i></button>
+                        </div>
+                        <input type="range" id="vol-rain" min="0" max="1" step="0.05" value="0.35" oninput="adjustVolume('rain', this.value)" class="w-full h-1 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-blue-500">
+                    </div>
+                    <!-- Cafe Noise -->
+                    <div class="p-3 rounded-xl bg-slate-950/40 border border-slate-850/80 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                <span class="w-6 h-6 rounded bg-amber-500/10 flex items-center justify-center text-amber-400 text-xs"><i class="fa-solid fa-coffee"></i></span>
+                                <span class="text-xs font-bold text-slate-200">Bustling Cafe</span>
+                            </div>
+                            <button onclick="toggleAudio('cafe')" id="btn-audio-cafe" class="w-6 h-6 rounded bg-slate-900 border border-slate-850 text-slate-400 flex items-center justify-center"><i class="fa-solid fa-play text-[9px]"></i></button>
+                        </div>
+                        <input type="range" id="vol-cafe" min="0" max="1" step="0.05" value="0.35" oninput="adjustVolume('cafe', this.value)" class="w-full h-1 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-amber-500">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Feature 9: Interactive Breath Pacer -->
+            <div class="glass border border-slate-850 rounded-2xl p-6 shadow-xl bg-gradient-to-b from-slate-900 to-slate-950 text-center">
+                <h3 class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-3">Interactive Breath Pacer</h3>
+                <p class="text-[10px] text-slate-500 mb-4">Reset your nervous system during short breaks using the Zen breathing guide.</p>
+                <div class="flex flex-col items-center justify-center">
+                    <div class="w-20 h-20 rounded-full flex items-center justify-center bg-brand-600/10 border border-brand-500/20 mb-3 transition-transform duration-[4000ms] relative">
+                        <div id="breath-circle" class="absolute inset-0 rounded-full bg-brand-500/20 scale-100 transition-transform duration-[4000ms]"></div>
+                        <span id="breath-action" class="text-[10px] font-bold text-white uppercase tracking-widest z-10">Hold</span>
+                    </div>
+                    <button onclick="toggleBreathing()" id="btn-breath" class="px-3 py-1 bg-slate-900 border border-slate-800 text-[10px] font-bold text-slate-400 hover:text-white rounded transition-colors">Start Pacer</button>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Middle Column: AI Companion (Col-span 5) -->
+        <div class="lg:col-span-5 space-y-6">
+            
+            <!-- AI Study Companion Chat -->
+            <div class="glass border border-slate-850 rounded-2xl p-6 shadow-xl bg-gradient-to-b from-slate-900 to-slate-950 flex flex-col h-[525px]">
+                <h3 class="text-xs font-bold text-slate-400 uppercase tracking-widest border-b border-slate-850 pb-3 mb-4 flex items-center gap-2">
+                    <i class="fa-solid fa-robot text-brand-400 text-sm animate-pulse"></i> StudyBuddy AI Companion
+                </h3>
+                
+                <!-- Messages List -->
+                <div id="ai-chat-messages" class="flex-grow overflow-y-auto space-y-4 pr-2 scrollbar-thin scrollbar-thumb-slate-800 scrollbar-track-transparent">
+                    <div class="flex items-start gap-3">
+                        <div class="w-8 h-8 rounded-lg bg-brand-600/10 border border-brand-500/20 text-brand-400 flex items-center justify-center flex-shrink-0 text-xs">🤖</div>
+                        <div class="p-3 bg-slate-900 border border-slate-850 rounded-2xl rounded-tl-none max-w-[85%]">
+                            <span class="block text-[10px] font-bold text-brand-400 uppercase tracking-wider mb-1">StudyBuddy AI</span>
+                            <p class="text-xs text-slate-200 leading-relaxed">Hello! I am your session study companion. Type a concept you need explained, or click the <strong>AI Summarize</strong> button to format your scribbled notes into clean outlines!</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Input area -->
+                <div class="mt-4 flex gap-2 border-t border-slate-850 pt-4">
+                    <input type="text" id="ai-chat-input" placeholder="Ask StudyBuddy AI anything..." onkeydown="if(event.key==='Enter') sendAiMessage()"
+                           class="flex-grow bg-slate-950/50 border border-slate-850 focus:border-brand-500 rounded-xl px-4 py-2.5 text-xs text-slate-200 outline-none transition-all">
+                    <button onclick="sendAiMessage()" class="px-4 py-2.5 bg-brand-600 hover:bg-brand-500 text-white rounded-xl font-bold text-xs flex items-center justify-center gap-2 transition-colors">
+                        <i class="fa-solid fa-paper-plane text-[10px]"></i> Send
+                    </button>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Right Column: Scribble, To-Do & Flashcards (Col-span 3) -->
+        <div class="lg:col-span-3 space-y-6">
+            
+            <!-- Scribble Pad with Feature 4 (Downloader) & Feature 5 (AI Summarizer) -->
+            <div class="glass border border-slate-850 rounded-2xl p-4 shadow-xl bg-gradient-to-b from-slate-900 to-slate-950">
+                <div class="flex items-center justify-between mb-2 border-b border-slate-850 pb-2">
+                    <h3 class="text-xs font-bold text-slate-400 uppercase tracking-widest flex items-center gap-2">
+                        <i class="fa-solid fa-note-sticky text-amber-500"></i> Scribble Pad
+                    </h3>
+                    <span id="scratchpad-status" class="text-[9px] text-slate-500">Auto-saved</span>
+                </div>
+                <textarea id="study-scratchpad" placeholder="Draft notes, thoughts, or formulas here..."
+                          class="w-full h-28 bg-slate-950/50 border border-slate-850 focus:border-brand-500 rounded-xl p-3 text-slate-200 outline-none text-[11px] leading-relaxed transition-all resize-none mb-3"></textarea>
+                
+                <!-- Action Buttons -->
+                <div class="flex gap-2">
+                    <button onclick="exportNotes()" class="flex-1 py-1.5 bg-slate-900 border border-slate-800 hover:bg-slate-850 text-slate-300 rounded-lg text-[10px] font-bold transition-all"><i class="fa-solid fa-download mr-1"></i> Export</button>
+                    <button onclick="summarizeNotesWithAI()" class="flex-1 py-1.5 bg-brand-600/20 border border-brand-500/30 hover:bg-brand-600/35 text-brand-400 rounded-lg text-[10px] font-bold transition-all"><i class="fa-solid fa-wand-magic-sparkles mr-1"></i> AI Summarize</button>
+                </div>
+            </div>
+
+            <!-- Feature 1: Interactive To-Do Checklist -->
+            <div class="glass border border-slate-850 rounded-2xl p-4 shadow-xl bg-gradient-to-b from-slate-900 to-slate-950 flex flex-col h-[210px]">
+                <h3 class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-3 flex items-center gap-2">
+                    <i class="fa-solid fa-list-check text-emerald-500"></i> Session To-Do
+                </h3>
+                <!-- Add Task Form -->
+                <div class="flex gap-1.5 mb-2.5">
+                    <input type="text" id="todo-input" placeholder="New task..." onkeydown="if(event.key==='Enter') addTodoItem()" class="flex-grow bg-slate-950 border border-slate-850 rounded-lg px-2.5 py-1 text-[11px] outline-none text-slate-200">
+                    <button onclick="addTodoItem()" class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-[11px] font-bold"><i class="fa-solid fa-plus"></i></button>
+                </div>
+                <!-- Task List -->
+                <div id="todo-list" class="flex-grow overflow-y-auto space-y-1.5 pr-1"></div>
+            </div>
+
+            <!-- Feature 2: Flashcard Quick Creator & Arena -->
+            <div class="glass border border-slate-850 rounded-2xl p-4 shadow-xl bg-gradient-to-b from-slate-900 to-slate-950">
+                <h3 class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-2 flex items-center gap-2">
+                    <i class="fa-solid fa-layer-group text-purple-500"></i> Quick Flashcards
+                </h3>
+                
+                <!-- Flashcard Creation Form -->
+                <div id="card-creator-form" class="space-y-2 mb-3">
+                    <input type="text" id="flash-q" placeholder="Question..." class="w-full bg-slate-950 border border-slate-850 rounded-lg px-2 py-1 text-[10px] outline-none text-slate-200">
+                    <input type="text" id="flash-a" placeholder="Answer..." class="w-full bg-slate-950 border border-slate-850 rounded-lg px-2 py-1 text-[10px] outline-none text-slate-200">
+                    <button onclick="createQuickFlashcard()" class="w-full py-1.5 bg-purple-900/60 hover:bg-purple-900 text-purple-300 rounded-lg text-[10px] font-bold">Add to Deck</button>
+                </div>
+
+                <!-- Arena Card Display -->
+                <div id="card-arena-display" class="hidden p-3 bg-slate-950 border border-slate-850 rounded-xl text-center space-y-2">
+                    <div id="arena-text" class="text-[11px] text-slate-200 font-medium min-h-[30px] flex items-center justify-center">Question goes here?</div>
+                    <div class="flex justify-between items-center pt-2 border-t border-slate-900">
+                        <button onclick="prevFlashcard()" class="text-slate-500 hover:text-slate-300 text-[10px]"><i class="fa-solid fa-chevron-left"></i></button>
+                        <button onclick="flipFlashcard()" id="btn-flip" class="px-2 py-0.5 bg-slate-900 border border-slate-800 text-[9px] font-bold text-slate-400 rounded">Flip</button>
+                        <button onclick="nextFlashcard()" class="text-slate-500 hover:text-slate-300 text-[10px]"><i class="fa-solid fa-chevron-right"></i></button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+<!-- Ambient audio elements -->
+<audio id="audio-lofi" loop preload="none" src="https://assets.mixkit.co/music/preview/mixkit-study-session-1065.mp3"></audio>
+<audio id="audio-rain" loop preload="none" src="https://assets.mixkit.co/active_storage/sfx/2433/2433-preview.mp3"></audio>
+<audio id="audio-cafe" loop preload="none" src="https://assets.mixkit.co/active_storage/sfx/2536/2536-preview.mp3"></audio>
+
+<script>
+    // ── CSRF helper ─────────────────────────────────────────
+    function getCookie(name) {
+        let v = null;
+        document.cookie.split(';').forEach(c => {
+            const [k, val] = c.trim().split('=');
+            if (k === name) v = decodeURIComponent(val);
+        });
+        return v;
+    }
+
+    // ── Toast notifications ─────────────────────────────────
+    function showToast(message, type = 'success') {
+        const old = document.getElementById('study-toast');
+        if (old) old.remove();
+        const colors = {
+            success: 'bg-emerald-600 border-emerald-500',
+            info: 'bg-brand-600 border-brand-500',
+            error: 'bg-red-700 border-red-600'
+        };
+        const el = document.createElement('div');
+        el.id = 'study-toast';
+        el.className = `fixed bottom-6 right-6 z-50 px-5 py-3 rounded-xl border text-white text-xs font-semibold shadow-2xl ${colors[type] || colors.success}`;
+        el.innerText = message;
+        document.body.appendChild(el);
+        setTimeout(() => { if (el.parentNode) el.remove(); }, 4000);
+    }
+
+    // ── XSS-safe HTML escape ────────────────────────────────
+    function escapeHtml(str) {
+        return String(str)
+            .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+            .replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+    }
+
+    // ── Theme Changer ───────────────────────────────────────
+    function changeTheme(theme) {
+        const space = document.getElementById('study-space-container');
+        space.className = "max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 transition-all duration-500";
+        if (theme === 'cyber') {
+            space.classList.add("bg-gradient-to-b", "from-pink-950/20", "to-indigo-950/30");
+            showToast("Cyberpunk theme activated!", "info");
+        } else if (theme === 'forest') {
+            space.classList.add("bg-gradient-to-b", "from-emerald-950/20", "to-slate-950");
+            showToast("Cyber Forest theme activated!", "info");
+        } else if (theme === 'sunset') {
+            space.classList.add("bg-gradient-to-b", "from-amber-950/20", "to-slate-950");
+            showToast("Sunset Crimson theme activated!", "info");
+        } else {
+            space.classList.add("bg-gradient-to-b", "from-slate-950", "to-slate-900");
+            showToast("Default Space theme activated!", "info");
+        }
+    }
+
+    // ── Pomodoro Timer ──────────────────────────────────────
+    let timerInterval = null;
+    let timerSeconds = 1500;
+    let totalTimerSeconds = 1500;
+    let timerRunning = false;
+    let currentMode = 'focus';
+
+    function setTimerMode(mode) {
+        currentMode = mode;
+        ['focus','short','long'].forEach(m => {
+            const el = document.getElementById('mode-'+m);
+            el.className = "px-3 py-1.5 rounded-lg text-[11px] font-bold bg-slate-950 text-slate-400 border border-slate-850 hover:text-white transition-all";
+        });
+        document.getElementById('mode-'+mode).className = "px-3 py-1.5 rounded-lg text-[11px] font-bold bg-brand-600 text-white shadow-lg transition-all";
+
+        timerSeconds = mode === 'focus' ? 1500 : mode === 'short' ? 300 : 900;
+        totalTimerSeconds = timerSeconds;
+
+        if (timerRunning) {
+            clearInterval(timerInterval);
+            timerRunning = false;
+            document.getElementById('timer-start').innerHTML = '<i class="fa-solid fa-play text-[10px]"></i> <span>Resume Focus</span>';
+        }
+        document.getElementById('timer-status').innerText = 'Ready';
+        updateTimerDisplay();
+    }
+
+    function updateTimerDisplay() {
+        const m = Math.floor(timerSeconds / 60);
+        const s = timerSeconds % 60;
+        document.getElementById('timer-display').innerText = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+        const offset = 452 - (452 * (timerSeconds / totalTimerSeconds));
+        document.getElementById('timer-progress').setAttribute('stroke-dashoffset', offset);
+    }
+
+    function toggleTimer() {
+        const btn = document.getElementById('timer-start');
+        if (timerRunning) {
+            clearInterval(timerInterval);
+            timerRunning = false;
+            document.getElementById('timer-status').innerText = 'Paused';
+            btn.innerHTML = '<i class="fa-solid fa-play text-[10px]"></i> <span>Resume Focus</span>';
+        } else {
+            timerRunning = true;
+            document.getElementById('timer-status').innerText = currentMode === 'focus' ? 'Studying...' : 'Relaxing...';
+            btn.innerHTML = '<i class="fa-solid fa-pause text-[10px]"></i> <span>Pause Timer</span>';
+
+            timerInterval = setInterval(() => {
+                if (timerSeconds > 0) {
+                    timerSeconds--;
+                    updateTimerDisplay();
+                } else {
+                    clearInterval(timerInterval);
+                    timerRunning = false;
+                    document.getElementById('timer-status').innerText = 'Complete! 🎉';
+                    btn.innerHTML = '<i class="fa-solid fa-check text-[10px]"></i> <span>Done!</span>';
+                    
+                    triggerConfetti();
+
+                    if (currentMode === 'focus') {
+                        // Increment Session Analytics
+                        updateStat('sessions', 1);
+                        const focusMinutes = Math.floor(totalTimerSeconds / 60);
+                        updateStat('focus-time', focusMinutes);
+
+                        fetch('/quests/complete/', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'X-CSRFToken': getCookie('csrftoken')
+                            },
+                            body: JSON.stringify({ quest_key: 'pomodoro_focus' })
+                        })
+                        .then(r => r.json())
+                        .then(d => {
+                            const msg = d.success
+                                ? `🍅 Focus complete! +${d.xp_awarded} XP earned!`
+                                : `🍅 Focus complete! (${d.error || 'XP already claimed today'})`;
+                            showToast(msg, d.success ? 'success' : 'info');
+                        })
+                        .catch(() => showToast('🍅 Focus session complete! Great work!', 'success'));
+                    } else {
+                        showToast('☕ Break over! Ready to focus again?', 'info');
+                    }
+                }
+            }, 1000);
+        }
+    }
+
+    function resetTimer() {
+        clearInterval(timerInterval);
+        timerRunning = false;
+        timerSeconds = totalTimerSeconds;
+        document.getElementById('timer-status').innerText = 'Ready';
+        document.getElementById('timer-start').innerHTML = '<i class="fa-solid fa-play text-[10px]"></i> <span>Start Focus</span>';
+        updateTimerDisplay();
+    }
+
+    // ── Session Analytics & Stats Tracker ─────────────────────
+    function getStats() {
+        let stats = localStorage.getItem('study_space_analytics');
+        if (!stats) {
+            stats = { 'focus-time': 0, 'sessions': 0, 'tasks': 0, 'cards': 0 };
+            localStorage.setItem('study_space_analytics', JSON.stringify(stats));
+        } else {
+            stats = JSON.parse(stats);
+        }
+        return stats;
+    }
+
+    function renderStats() {
+        const stats = getStats();
+        document.getElementById('stat-focus-time').innerText = `${stats['focus-time']} mins`;
+        document.getElementById('stat-sessions').innerText = stats['sessions'];
+        document.getElementById('stat-tasks').innerText = stats['tasks'];
+        document.getElementById('stat-cards').innerText = stats['cards'];
+    }
+
+    function updateStat(key, amount) {
+        const stats = getStats();
+        stats[key] = (stats[key] || 0) + amount;
+        localStorage.setItem('study_space_analytics', JSON.stringify(stats));
+        renderStats();
+    }
+
+    // ── Zen Sound Mixer ───────────────────────────────────────
+    const audioState = {};
+    function toggleAudio(id) {
+        const audio = document.getElementById('audio-' + id);
+        const btn = document.getElementById('btn-audio-' + id);
+        const slider = document.getElementById('vol-' + id);
+
+        if (!audioState[id]) {
+            audio.volume = parseFloat(slider.value);
+            audio.play().then(() => {
+                audioState[id] = true;
+                btn.innerHTML = '<i class="fa-solid fa-pause text-[9px] text-brand-400"></i>';
+            }).catch(() => {
+                showToast('⚠️ Could not play audio track. Try checking your connection.', 'error');
+            });
+        } else {
+            audio.pause();
+            audioState[id] = false;
+            btn.innerHTML = '<i class="fa-solid fa-play text-[9px]"></i>';
+        }
+    }
+
+    function adjustVolume(id, val) {
+        const audio = document.getElementById('audio-' + id);
+        audio.volume = parseFloat(val);
+    }
+
+    // ── Binaural Beats generator ─────────────────────────────
+    let binauralCtx = null;
+    let oscL = null, oscR = null;
+    let gainL = null, gainR = null;
+    let stereoMerger = null;
+    let binauralPlaying = false;
+    let currentBeatType = null;
+
+    function toggleBinaural(type) {
+        const btnIds = ['alpha', 'beta', 'theta'];
+        
+        if (binauralPlaying && currentBeatType === type) {
+            stopBinauralBeats();
+            btnIds.forEach(id => {
+                document.getElementById('beat-'+id).className = "px-2 py-1 bg-slate-900 border border-slate-800 text-[9px] font-bold rounded text-slate-400 hover:text-white transition-colors";
+            });
+            document.getElementById('binaural-active-msg').innerText = "Binaural beats currently: Offline";
+            return;
+        }
+
+        stopBinauralBeats();
+        
+        // Start beats
+        try {
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            binauralCtx = new AudioContextClass();
+            
+            let baseFreq = 200;
+            let beatFreq = 10; // default alpha
+            if (type === 'beta') beatFreq = 20;
+            else if (type === 'theta') beatFreq = 6;
+            
+            stereoMerger = binauralCtx.createChannelMerger(2);
+            
+            oscL = binauralCtx.createOscillator();
+            oscL.frequency.value = baseFreq;
+            gainL = binauralCtx.createGain();
+            gainL.gain.value = 0.12; 
+            oscL.connect(gainL);
+            
+            oscR = binauralCtx.createOscillator();
+            oscR.frequency.value = baseFreq + beatFreq;
+            gainR = binauralCtx.createGain();
+            gainR.gain.value = 0.12; 
+            oscR.connect(gainR);
+            
+            gainL.connect(stereoMerger, 0, 0);
+            gainR.connect(stereoMerger, 0, 1);
+            stereoMerger.connect(binauralCtx.destination);
+            
+            oscL.start(0);
+            oscR.start(0);
+            binauralPlaying = true;
+            currentBeatType = type;
+            
+            btnIds.forEach(id => {
+                const el = document.getElementById('beat-'+id);
+                if (id === type) {
+                    el.className = "px-2 py-1 bg-brand-600 border border-brand-500 text-[9px] font-bold rounded text-white shadow transition-colors";
+                } else {
+                    el.className = "px-2 py-1 bg-slate-900 border border-slate-800 text-[9px] font-bold rounded text-slate-400 hover:text-white transition-colors";
+                }
+            });
+            
+            document.getElementById('binaural-active-msg').innerText = `Tuned to ${type.toUpperCase()} waves (${beatFreq}Hz focus state)`;
+            showToast(`${type.toUpperCase()} frequency beats started! Use headphones for best results.`, "info");
+        } catch(e) {
+            showToast("Binaural beats not supported on this browser.", "error");
+        }
+    }
+
+    function stopBinauralBeats() {
+        if (oscL) { try { oscL.stop(); oscL.disconnect(); } catch(e){} }
+        if (oscR) { try { oscR.stop(); oscR.disconnect(); } catch(e){} }
+        if (binauralCtx) { try { binauralCtx.close(); } catch(e){} }
+        binauralPlaying = false;
+        currentBeatType = null;
+    }
+
+    // ── Interactive Breathing Breath Pacer ──────────────────
+    let breathInterval = null;
+    let breathingActive = false;
+    let breathPhase = 0; // 0: In, 1: Hold, 2: Out
+
+    function toggleBreathing() {
+        const btn = document.getElementById('btn-breath');
+        const circle = document.getElementById('breath-circle');
+        const text = document.getElementById('breath-action');
+        
+        if (breathingActive) {
+            clearInterval(breathInterval);
+            breathingActive = false;
+            circle.style.transform = "scale(1)";
+            circle.style.backgroundColor = "rgba(79, 98, 255, 0.2)";
+            text.innerText = "HOLD";
+            btn.innerText = "Start Pacer";
+            return;
+        }
+        
+        breathingActive = true;
+        btn.innerText = "Stop Pacer";
+        breathPhase = 0;
+        
+        runBreathingCycle();
+        breathInterval = setInterval(runBreathingCycle, 4000);
+    }
+
+    function runBreathingCycle() {
+        const circle = document.getElementById('breath-circle');
+        const text = document.getElementById('breath-action');
+        
+        if (breathPhase === 0) {
+            text.innerText = "Breathe In";
+            circle.style.transform = "scale(1.5)";
+            circle.style.backgroundColor = "rgba(79, 98, 255, 0.4)";
+            breathPhase = 1;
+        } else if (breathPhase === 1) {
+            text.innerText = "Hold";
+            breathPhase = 2;
+        } else {
+            text.innerText = "Breathe Out";
+            circle.style.transform = "scale(1)";
+            circle.style.backgroundColor = "rgba(79, 98, 255, 0.1)";
+            breathPhase = 0;
+        }
+    }
+
+    // ── Export Scribble Notes ─────────────────────────────────
+    function exportNotes() {
+        const val = document.getElementById('study-scratchpad').value;
+        if (!val.trim()) {
+            showToast("Scribble pad is empty. Type some notes first!", "info");
+            return;
+        }
+        
+        const blob = new Blob([val], { type: "text/markdown;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "Study_Space_Notes.md";
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast("Notes exported successfully!", "success");
+    }
+
+    // ── AI Summarizer ─────────────────────────────────────────
+    function summarizeNotesWithAI() {
+        const val = document.getElementById('study-scratchpad').value;
+        if (!val.trim()) {
+            showToast("Scribble pad is empty. Write something to summarize first!", "info");
+            return;
+        }
+        
+        const chatInput = document.getElementById('ai-chat-input');
+        chatInput.value = `Summarize the following notes into bullet points and key takeaways:\n\n${val}`;
+        sendAiMessage();
+    }
+
+    // ── Interactive To-Do Checklist ───────────────────────────
+    function getTodoList() {
+        return JSON.parse(localStorage.getItem('study_space_todo') || '[]');
+    }
+
+    function saveTodoList(list) {
+        localStorage.setItem('study_space_todo', JSON.stringify(list));
+    }
+
+    function renderTodoList() {
+        const list = getTodoList();
+        const container = document.getElementById('todo-list');
+        container.innerHTML = '';
+        
+        if (list.length === 0) {
+            container.innerHTML = '<div class="text-[10px] text-slate-500 italic text-center py-4">No tasks added yet.</div>';
+            return;
+        }
+        
+        list.forEach((item, index) => {
+            const el = document.createElement('div');
+            el.className = "flex items-center justify-between p-2 rounded bg-slate-950 border border-slate-900";
+            
+            el.innerHTML = `
+                <div class="flex items-center gap-2 max-w-[80%]">
+                    <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleTodoItem(${index})" class="rounded text-brand-600 focus:ring-brand-500 bg-slate-900 border-slate-800">
+                    <span class="text-[11px] truncate leading-tight ${item.done ? 'line-through text-slate-500' : 'text-slate-350'}">${escapeHtml(item.text)}</span>
+                </div>
+                <button onclick="deleteTodoItem(${index})" class="text-slate-500 hover:text-red-400"><i class="fa-solid fa-trash text-[10px]"></i></button>
+            `;
+            container.appendChild(el);
+        });
+    }
+
+    function addTodoItem() {
+        const input = document.getElementById('todo-input');
+        const val = input.value.trim();
+        if (!val) return;
+        
+        const list = getTodoList();
+        list.push({ text: val, done: false });
+        saveTodoList(list);
+        
+        input.value = '';
+        renderTodoList();
+        showToast("Task added!", "success");
+    }
+
+    function toggleTodoItem(index) {
+        const list = getTodoList();
+        list[index].done = !list[index].done;
+        saveTodoList(list);
+        
+        if (list[index].done) {
+            updateStat('tasks', 1);
+            triggerConfetti();
+        } else {
+            updateStat('tasks', -1);
+        }
+        renderTodoList();
+    }
+
+    function deleteTodoItem(index) {
+        const list = getTodoList();
+        list.splice(index, 1);
+        saveTodoList(list);
+        renderTodoList();
+    }
+
+    // ── Quick Flashcard deck ──────────────────────────────────
+    let flashcards = [];
+    let currentCardIndex = 0;
+    let showingAnswer = false;
+
+    function loadFlashcards() {
+        flashcards = JSON.parse(localStorage.getItem('study_space_flashcards') || '[]');
+        updateFlashcardArena();
+    }
+
+    function saveFlashcards() {
+        localStorage.setItem('study_space_flashcards', JSON.stringify(flashcards));
+    }
+
+    function createQuickFlashcard() {
+        const q = document.getElementById('flash-q').value.trim();
+        const a = document.getElementById('flash-a').value.trim();
+        if (!q || !a) {
+            showToast("Enter both question and answer!", "info");
+            return;
+        }
+
+        flashcards.push({ q, a });
+        saveFlashcards();
+        
+        document.getElementById('flash-q').value = '';
+        document.getElementById('flash-a').value = '';
+        
+        currentCardIndex = flashcards.length - 1;
+        showingAnswer = false;
+        
+        updateFlashcardArena();
+        updateStat('cards', 1);
+        showToast("Card added to deck!", "success");
+    }
+
+    function updateFlashcardArena() {
+        const arena = document.getElementById('card-arena-display');
+        const text = document.getElementById('arena-text');
+        const flipBtn = document.getElementById('btn-flip');
+        
+        if (flashcards.length === 0) {
+            arena.classList.add('hidden');
+            return;
+        }
+        
+        arena.classList.remove('hidden');
+        const card = flashcards[currentCardIndex];
+        
+        if (showingAnswer) {
+            text.innerText = card.a;
+            text.className = "text-[11px] text-brand-400 font-semibold min-h-[30px] flex items-center justify-center";
+            flipBtn.innerText = "Show Question";
+        } else {
+            text.innerText = card.q;
+            text.className = "text-[11px] text-slate-200 font-medium min-h-[30px] flex items-center justify-center";
+            flipBtn.innerText = "Show Answer";
+        }
+    }
+
+    function flipFlashcard() {
+        showingAnswer = !showingAnswer;
+        updateFlashcardArena();
+    }
+
+    function nextFlashcard() {
+        if (flashcards.length === 0) return;
+        currentCardIndex = (currentCardIndex + 1) % flashcards.length;
+        showingAnswer = false;
+        updateFlashcardArena();
+    }
+
+    function prevFlashcard() {
+        if (flashcards.length === 0) return;
+        currentCardIndex = (currentCardIndex - 1 + flashcards.length) % flashcards.length;
+        showingAnswer = false;
+        updateFlashcardArena();
+    }
+
+    // ── Confetti effect ───────────────────────────────────────
+    function triggerConfetti() {
+        const canvas = document.createElement('canvas');
+        canvas.style.position = 'fixed';
+        canvas.style.top = '0';
+        canvas.style.left = '0';
+        canvas.style.width = '100vw';
+        canvas.style.height = '100vh';
+        canvas.style.pointerEvents = 'none';
+        canvas.style.zIndex = '9999';
+        document.body.appendChild(canvas);
+        
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        
+        const colors = ['#4f62ff', '#10b981', '#f59e0b', '#ec4899'];
+        const particles = [];
+        
+        for (let i = 0; i < 40; i++) {
+            particles.push({
+                x: Math.random() * canvas.width,
+                y: -10,
+                r: Math.random() * 4 + 4,
+                d: Math.random() * 10 + 2,
+                color: colors[Math.floor(Math.random() * colors.length)]
+            });
+        }
+        
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            let active = false;
+            particles.forEach(p => {
+                p.y += p.d;
+                p.x += Math.sin(p.y / 30) * 1.5;
+                if (p.y < canvas.height) {
+                    active = true;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                    ctx.fillStyle = p.color;
+                    ctx.fill();
+                }
+            });
+            if (active) {
+                requestAnimationFrame(draw);
+            } else {
+                canvas.remove();
+            }
+        }
+        draw();
+    }
+
+    // ── Scribble Pad (localStorage) ─────────────────────────
+    const scratchpad = document.getElementById('study-scratchpad');
+    scratchpad.value = localStorage.getItem('study_scratchpad_notes') || '';
+
+    scratchpad.addEventListener('input', () => {
+        document.getElementById('scratchpad-status').innerText = 'Saving...';
+        localStorage.setItem('study_scratchpad_notes', scratchpad.value);
+        setTimeout(() => {
+            document.getElementById('scratchpad-status').innerText = 'Auto-saved ✓';
+        }, 600);
+    });
+
+    // ── StudyBuddy AI Chat ──────────────────────────────────
+    function sendAiMessage() {
+        const input = document.getElementById('ai-chat-input');
+        const text  = input.value.trim();
+        if (!text) return;
+
+        input.value = '';
+        input.disabled = true;
+
+        const msgs = document.getElementById('ai-chat-messages');
+
+        // User bubble
+        const userBubble = document.createElement('div');
+        userBubble.className = 'flex items-start gap-3 justify-end';
+        userBubble.innerHTML = `
+            <div class="p-3 bg-brand-600 text-white rounded-2xl rounded-tr-none max-w-[85%]">
+                <span class="block text-[10px] font-bold text-brand-200 uppercase tracking-wider mb-1">You</span>
+                <p class="text-xs leading-relaxed">${escapeHtml(text)}</p>
+            </div>
+            <div class="w-8 h-8 rounded-lg bg-slate-800 border border-slate-700 flex items-center justify-center flex-shrink-0 text-xs">👤</div>
+        `;
+        msgs.appendChild(userBubble);
+
+        // Loading bubble
+        const loader = document.createElement('div');
+        loader.id = 'ai-loading-indicator';
+        loader.className = 'flex items-start gap-3';
+        loader.innerHTML = `
+            <div class="w-8 h-8 rounded-lg bg-brand-600/10 border border-brand-500/20 text-brand-400 flex items-center justify-center flex-shrink-0 text-xs animate-spin">⏳</div>
+            <div class="p-3 bg-slate-900 border border-slate-850 rounded-2xl rounded-tl-none max-w-[85%]">
+                <p class="text-xs text-slate-400">StudyBuddy is thinking...</p>
+            </div>
+        `;
+        msgs.appendChild(loader);
+        msgs.scrollTop = msgs.scrollHeight;
+
+        fetch('/study-space/ai-chat/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCookie('csrftoken')
+            },
+            body: JSON.stringify({ message: text })
+        })
+        .then(r => {
+            if (!r.ok) throw new Error('Server error ' + r.status);
+            return r.json();
+        })
+        .then(data => {
+            document.getElementById('ai-loading-indicator')?.remove();
+            input.disabled = false;
+
+            const aiBubble = document.createElement('div');
+            aiBubble.className = 'flex items-start gap-3';
+            const rawMd = data.response || 'I am ready to help you learn!';
+            aiBubble.innerHTML = `
+                <div class="w-8 h-8 rounded-lg bg-brand-600/10 border border-brand-500/20 text-brand-400 flex items-center justify-center flex-shrink-0 text-xs">🤖</div>
+                <div class="p-3 bg-slate-900 border border-slate-850 rounded-2xl rounded-tl-none max-w-[85%]">
+                    <span class="block text-[10px] font-bold text-brand-400 uppercase tracking-wider mb-1">StudyBuddy AI</span>
+                    <div class="ai-markdown">${marked.parse(rawMd)}</div>
+                </div>
+            `;
+            msgs.appendChild(aiBubble);
+            msgs.scrollTop = msgs.scrollHeight;
+        })
+        .catch(() => {
+            document.getElementById('ai-loading-indicator')?.remove();
+            input.disabled = false;
+
+            const errBubble = document.createElement('div');
+            errBubble.className = 'flex items-start gap-3';
+            errBubble.innerHTML = `
+                <div class="w-8 h-8 rounded-lg bg-red-950/20 border border-red-900/30 text-red-400 flex items-center justify-center flex-shrink-0 text-xs">⚠️</div>
+                <div class="p-3 bg-red-950/10 border border-red-900/30 rounded-2xl rounded-tl-none max-w-[85%] text-red-400 text-xs">
+                    Could not reach StudyBuddy AI. Please check your connection and try again.
+                </div>
+            `;
+            msgs.appendChild(errBubble);
+            msgs.scrollTop = msgs.scrollHeight;
+        });
+    }
+
+    // ── Initial Setup ────────────────────────────────────────
+    window.addEventListener('DOMContentLoaded', () => {
+        renderStats();
+        renderTodoList();
+        loadFlashcards();
+    });
+</script>
+{% endblock %}

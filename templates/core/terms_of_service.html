@@ -1,0 +1,113 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Terms of Service - AI-LMS Platform{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto px-4 py-16 relative">
+    <!-- Glowing background accents -->
+    <div class="absolute top-10 left-1/2 -translate-x-1/2 w-72 h-72 rounded-full bg-brand-500/10 blur-[100px] -z-10 pointer-events-none"></div>
+
+    <!-- Header Section -->
+    <div class="text-center mb-16">
+        <span class="text-xs text-brand-500 font-extrabold uppercase tracking-widest bg-brand-950/40 border border-brand-900/30 px-3 py-1 rounded-full">User Agreement</span>
+        <h1 class="text-4xl font-extrabold text-white mt-4 tracking-tight">Terms of Service</h1>
+        <p class="text-slate-400 text-sm mt-3 max-w-xl mx-auto">Please review the rules, guidelines, and terms governing your participation in the AI-LMS learning platform.</p>
+        <p class="text-xs text-slate-500 mt-2">Last Updated: July 12, 2026</p>
+    </div>
+
+    <!-- Grid Layout -->
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
+        
+        <!-- Sidebar Navigation -->
+        <div class="md:col-span-4 sticky top-6 space-y-2.5">
+            <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-4 px-3">Sections</h4>
+            <a href="#acceptance" class="block px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-slate-900/50 border border-transparent hover:border-slate-800 transition-all">
+                1. Acceptance of Terms
+            </a>
+            <a href="#conduct" class="block px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-slate-900/50 border border-transparent hover:border-slate-800 transition-all">
+                2. Student Conduct & Ethics
+            </a>
+            <a href="#ai-content" class="block px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-slate-900/50 border border-transparent hover:border-slate-800 transition-all">
+                3. AI Content & Material
+            </a>
+            <a href="#accounts" class="block px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-slate-900/50 border border-transparent hover:border-slate-800 transition-all">
+                4. Account Responsibility
+            </a>
+            <a href="#liability" class="block px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-slate-900/50 border border-transparent hover:border-slate-800 transition-all">
+                5. Limitation of Liability
+            </a>
+        </div>
+
+        <!-- Policy Content -->
+        <div class="md:col-span-8 space-y-8">
+            
+            <!-- Section 1 -->
+            <div id="acceptance" class="glass border border-slate-800 rounded-2xl p-6 sm:p-8 shadow-xl space-y-4 scroll-mt-24">
+                <div class="flex items-center space-x-3 text-brand-400">
+                    <i class="fa-solid fa-file-contract text-sm"></i>
+                    <h3 class="text-base font-extrabold text-white">1. Acceptance of Terms</h3>
+                </div>
+                <div class="prose prose-invert text-slate-300 text-xs leading-relaxed space-y-3">
+                    <p>By creating an account, enrolling in courses, or utilizing the interactive AI tools, you agree to comply with and be bound by these Terms of Service.</p>
+                    <p>We reserves the right to modify or adjust these terms at any time. Your continued use of the platform after updates indicates your agreement to the new rules.</p>
+                </div>
+            </div>
+
+            <!-- Section 2 -->
+            <div id="conduct" class="glass border border-slate-800 rounded-2xl p-6 sm:p-8 shadow-xl space-y-4 scroll-mt-24">
+                <div class="flex items-center space-x-3 text-brand-400">
+                    <i class="fa-solid fa-graduation-cap text-sm"></i>
+                    <h3 class="text-base font-extrabold text-white">2. Student Conduct & Ethics</h3>
+                </div>
+                <div class="prose prose-invert text-slate-300 text-xs leading-relaxed space-y-3">
+                    <p>As a student or instructor, you agree to maintain academic honesty and positive community behavior. You must not:</p>
+                    <ul class="list-disc list-inside space-y-1 text-slate-400 pl-2">
+                        <li>Submit malicious script code, exploit files, or spam to classroom assignment forums.</li>
+                        <li>Attempt to bypass security constraints or scrape model credentials from the AI endpoint calls.</li>
+                        <li>Post abusive, harassing, or discriminative forum posts or comments.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Section 3 -->
+            <div id="ai-content" class="glass border border-slate-800 rounded-2xl p-6 sm:p-8 shadow-xl space-y-4 scroll-mt-24">
+                <div class="flex items-center space-x-3 text-brand-400">
+                    <i class="fa-solid fa-wand-magic-sparkles text-sm"></i>
+                    <h3 class="text-base font-extrabold text-white">3. AI Content & Material</h3>
+                </div>
+                <div class="prose prose-invert text-slate-300 text-xs leading-relaxed space-y-3">
+                    <p>The AI-LMS Platform features generation models for lectures, quizzes, roadmaps, and evaluation metrics. Users acknowledge that:</p>
+                    <ul class="list-disc list-inside space-y-1 text-slate-400 pl-2">
+                        <li>AI-generated text represents suggestions and outline material. Always cross-reference facts for ultimate accuracy.</li>
+                        <li>Automated critiques do not replace final human grading released by instructors.</li>
+                        <li>Syllabus generators utilize public API endpoints to shape modules dynamically.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Section 4 -->
+            <div id="accounts" class="glass border border-slate-800 rounded-2xl p-6 sm:p-8 shadow-xl space-y-4 scroll-mt-24">
+                <div class="flex items-center space-x-3 text-brand-400">
+                    <i class="fa-solid fa-key text-sm"></i>
+                    <h3 class="text-base font-extrabold text-white">4. Account Responsibility</h3>
+                </div>
+                <div class="prose prose-invert text-slate-300 text-xs leading-relaxed space-y-3">
+                    <p>You are solely responsible for protecting your password and account session information. Notify us immediately if you suspect unauthorized access. The platform is not responsible for lost study data or progress due to compromised credentials.</p>
+                </div>
+            </div>
+
+            <!-- Section 5 -->
+            <div id="liability" class="glass border border-slate-800 rounded-2xl p-6 sm:p-8 shadow-xl space-y-4 scroll-mt-24">
+                <div class="flex items-center space-x-3 text-brand-400">
+                    <i class="fa-solid fa-triangle-exclamation text-sm"></i>
+                    <h3 class="text-base font-extrabold text-white">5. Limitation of Liability</h3>
+                </div>
+                <div class="prose prose-invert text-slate-300 text-xs leading-relaxed space-y-3">
+                    <p>The AI-LMS Platform and its services are provided on an "as is" and "as available" basis without warranties of any kind. We do not guarantee that AI utilities, chatbot features, or code evaluation metrics will run error-free or uninterrupted at all times.</p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

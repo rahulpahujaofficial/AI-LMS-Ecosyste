@@ -1,0 +1,106 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Add Lesson to {{ course.title }} - Instructor Console{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto px-4 py-12">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        
+        <!-- Left: Lesson Creation Form (7 cols) -->
+        <div class="lg:col-span-7 space-y-6">
+            <div>
+                <span class="text-xs text-brand-500 font-semibold uppercase tracking-wider">Step 2: Add Syllabus Modules</span>
+                <h1 class="text-2xl font-extrabold text-white mt-1">Add Lesson: {{ course.title }}</h1>
+                <p class="text-slate-400 text-sm mt-1">Adding detailed lessons triggers the Gemini API to auto-generate study flashcards for students.</p>
+            </div>
+
+            <div class="glass border border-slate-800 rounded-2xl p-6 shadow-xl">
+                <form method="POST" action="{% url 'add_lesson' course.id %}" enctype="multipart/form-data" class="space-y-5">
+                    {% csrf_token %}
+
+                    <div>
+                        <label for="title" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Lesson Title</label>
+                        <input type="text" name="title" id="title" required
+                               class="w-full bg-slate-900 border border-slate-850 focus:border-brand-500 focus:ring-1 focus:ring-brand-500 rounded-xl px-4 py-3 text-white placeholder-slate-650 outline-none text-sm transition-all"
+                               placeholder="e.g. Chapter 1: Understanding Core Architecture">
+                    </div>
+
+                    <div>
+                        <label for="content" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Lesson Notes (Study Content)</label>
+                        <textarea name="content" id="content" rows="8" required
+                                  class="w-full bg-slate-900 border border-slate-850 focus:border-brand-500 focus:ring-1 focus:ring-brand-500 rounded-xl px-4 py-3 text-white placeholder-slate-650 outline-none text-sm transition-all custom-scrollbar resize-none"
+                                  placeholder="Write or paste your markdown lectures notes here. This text will be parsed by the AI to answer student chatbot questions."></textarea>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                        <div>
+                            <label for="video_url" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Video Lecture Link (Optional)</label>
+                            <input type="url" name="video_url" id="video_url"
+                                   class="w-full bg-slate-900 border border-slate-850 focus:border-brand-500 focus:ring-1 focus:ring-brand-500 rounded-xl px-4 py-3 text-white placeholder-slate-600 outline-none text-sm transition-all"
+                                   placeholder="https://youtube.com/embed/...">
+                        </div>
+                        <div>
+                            <label for="order" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Lesson Sequence Order</label>
+                            <input type="number" name="order" id="order" required min="1" value="{{ lessons.count|add:1 }}"
+                                   class="w-full bg-slate-900 border border-slate-850 focus:border-brand-500 focus:ring-1 focus:ring-brand-500 rounded-xl px-4 py-3 text-white outline-none text-sm transition-all">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="doc_file" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Supplemental Resource File (Optional PDF/DOCX)</label>
+                        <input type="file" name="doc_file" id="doc_file" accept=".pdf,.doc,.docx,.ppt,.pptx,.txt"
+                               class="w-full bg-slate-900 border border-slate-850 focus:border-brand-500 focus:ring-1 focus:ring-brand-500 rounded-xl px-4 py-3 text-slate-400 outline-none text-sm transition-all file:mr-4 file:py-1 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-slate-850 file:text-slate-300 hover:file:bg-slate-850 file:cursor-pointer">
+                    </div>
+
+                    <!-- Action buttons -->
+                    <div class="flex items-center justify-end space-x-3 pt-4 border-t border-slate-800">
+                        <button type="submit" name="add_another" class="px-5 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white rounded-xl transition-all text-sm font-semibold border border-slate-750">
+                            Save & Add Another
+                        </button>
+                        <button type="submit" class="px-6 py-2.5 bg-brand-600 hover:bg-brand-500 text-white font-bold rounded-xl transition-all shadow-lg shadow-brand-600/30 hover:scale-102 text-sm">
+                            Finish Syllabus Setup
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Right: Current Lessons Roadmap (5 cols) -->
+        <div class="lg:col-span-5 space-y-6">
+            <div class="glass p-6 rounded-2xl border border-slate-800 shadow-xl min-h-[500px]">
+                <h3 class="text-lg font-bold text-white mb-6 flex items-center space-x-2">
+                    <i class="fa-solid fa-list-ol text-brand-500"></i>
+                    <span>Syllabus Sequence Overview</span>
+                </h3>
+
+                <div class="relative pl-6 border-l border-slate-850 space-y-6">
+                    {% for l in lessons %}
+                    <div class="relative">
+                        <!-- Sequence Dot -->
+                        <div class="absolute -left-[31px] top-1.5 w-4 h-4 bg-brand-600 border border-slate-900 rounded-full flex items-center justify-center text-[8px] font-bold text-white shadow-md shadow-brand-500/35">
+                            {{ l.order }}
+                        </div>
+                        <div>
+                            <span class="block text-xs font-bold text-white">{{ l.title }}</span>
+                            <span class="block text-[10px] text-slate-500 mt-0.5 max-w-sm truncate">{{ l.content|truncatewords:15 }}</span>
+                            {% if l.video_url %}
+                                <span class="inline-block mt-2 px-2 py-0.5 bg-slate-900 text-slate-400 text-[9px] rounded font-medium border border-slate-850">
+                                    <i class="fa-solid fa-video mr-1 text-brand-400"></i> Video Included
+                                </span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="text-center py-20 text-slate-500">
+                        <i class="fa-solid fa-road-barrier text-4xl mb-4 text-slate-700"></i>
+                        <p class="text-sm">No lessons defined yet.</p>
+                        <p class="text-xs mt-1">Submit the left form to compile the syllabus structure.</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

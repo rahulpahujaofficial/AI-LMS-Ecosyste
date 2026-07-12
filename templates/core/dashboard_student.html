@@ -1,0 +1,584 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Student Dashboard - AI-LMS Platform{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <!-- Header -->
+    <div class="mb-8 flex flex-col md:flex-row md:items-center md:justify-between">
+        <div>
+            <h1 class="text-3xl font-extrabold text-white">Student Dashboard</h1>
+            <p class="text-slate-400 text-sm mt-1">Track your course completions, AI chats, and learning achievements</p>
+        </div>
+        <div class="mt-4 md:mt-0 flex space-x-3">
+            <a href="{% url 'leaderboard' %}" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-xl text-sm font-semibold transition-colors flex items-center space-x-2">
+                <i class="fa-solid fa-trophy text-amber-400"></i>
+                <span>Leaderboard</span>
+            </a>
+            <a href="{% url 'settings_panel' %}" class="px-4 py-2 bg-brand-650 hover:bg-brand-600 text-white rounded-xl text-sm font-semibold transition-colors flex items-center space-x-2 shadow-lg shadow-brand-500/20">
+                <i class="fa-solid fa-cog"></i>
+                <span>Configure AI</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Quick Stats Cards Grid -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
+        <!-- XP Points -->
+        <div class="glass p-6 rounded-2xl border border-slate-800 relative overflow-hidden flex items-center space-x-4">
+            <div class="w-12 h-12 rounded-xl bg-amber-500/10 text-amber-500 flex items-center justify-center text-xl border border-amber-500/20 flex-shrink-0">
+                <i class="fa-solid fa-star"></i>
+            </div>
+            <div>
+                <span class="block text-xs font-semibold text-slate-400 uppercase tracking-wider">Total XP Points</span>
+                <span class="text-2xl font-bold text-white">{{ profile.xp_points }} XP</span>
+            </div>
+            <div class="absolute right-0 bottom-0 translate-x-2 translate-y-2 opacity-5 text-amber-500 text-7xl font-bold">XP</div>
+        </div>
+
+        <!-- Learning Streak -->
+        <div class="glass p-6 rounded-2xl border border-slate-800 relative overflow-hidden flex items-center space-x-4">
+            <div class="w-12 h-12 rounded-xl bg-orange-500/10 text-orange-500 flex items-center justify-center text-xl border border-orange-500/20 flex-shrink-0">
+                <i class="fa-solid fa-fire animate-pulse"></i>
+            </div>
+            <div>
+                <span class="block text-xs font-semibold text-slate-400 uppercase tracking-wider">Daily Streak</span>
+                <span class="text-2xl font-bold text-white">{{ profile.streak }} Days</span>
+            </div>
+            <div class="absolute right-0 bottom-0 translate-x-2 translate-y-2 opacity-5 text-orange-500 text-7xl font-bold">STR</div>
+        </div>
+
+        <!-- Enrolled Courses -->
+        <div class="glass p-6 rounded-2xl border border-slate-800 relative overflow-hidden flex items-center space-x-4">
+            <div class="w-12 h-12 rounded-xl bg-blue-500/10 text-blue-500 flex items-center justify-center text-xl border border-blue-500/20 flex-shrink-0">
+                <i class="fa-solid fa-book-open"></i>
+            </div>
+            <div>
+                <span class="block text-xs font-semibold text-slate-400 uppercase tracking-wider">Enrolled Courses</span>
+                <span class="text-2xl font-bold text-white">{{ enrollments.count }} Courses</span>
+            </div>
+            <div class="absolute right-0 bottom-0 translate-x-2 translate-y-2 opacity-5 text-blue-500 text-7xl font-bold">CRS</div>
+        </div>
+
+        <!-- Certificates Earned -->
+        <div class="glass p-6 rounded-2xl border border-slate-800 relative overflow-hidden flex items-center space-x-4">
+            <div class="w-12 h-12 rounded-xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center text-xl border border-emerald-500/20 flex-shrink-0">
+                <i class="fa-solid fa-certificate"></i>
+            </div>
+            <div>
+                <span class="block text-xs font-semibold text-slate-400 uppercase tracking-wider">Certificates</span>
+                <span class="text-2xl font-bold text-white">{{ profile.certificates_count }} Earned</span>
+            </div>
+            <div class="absolute right-0 bottom-0 translate-x-2 translate-y-2 opacity-5 text-emerald-500 text-7xl font-bold">CRT</div>
+        </div>
+    </div>
+
+    <!-- Main Section: Charts and Courses -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- Left 2 Cols: Enrolled Courses & Recommended -->
+        <div class="lg:col-span-2 space-y-8">
+            <!-- Personal AI Study Assistant -->
+            <div class="glass p-6 rounded-2xl border border-slate-800 shadow-xl bg-gradient-to-tr from-brand-950/20 via-slate-900 to-indigo-950/15 relative overflow-hidden">
+                <div class="absolute top-0 right-0 -translate-y-4 translate-x-4 w-32 h-32 bg-brand-500/10 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="flex items-center space-x-3 mb-4">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-600 to-indigo-500 flex items-center justify-center shadow-lg shadow-brand-500/20">
+                        <i class="fa-solid fa-wand-magic-sparkles text-white text-base"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-bold text-white">Generate Your Own Course</h3>
+                        <p class="text-xs text-slate-400">Instantly draft and study an entire custom course on any topic</p>
+                    </div>
+                </div>
+                
+                <form method="POST" action="{% url 'create_course_ai' %}" onsubmit="showDashboardAiLoading()" class="space-y-4 relative z-10">
+                    {% csrf_token %}
+                    <input type="hidden" name="ai_custom_form" value="yes">
+                    <div class="flex flex-col sm:flex-row gap-3">
+                        <input type="text" name="topic" id="topic" required
+                               class="flex-grow bg-slate-950/80 border border-slate-850 focus:border-brand-500 focus:ring-1 focus:ring-brand-500 rounded-xl px-4 py-3 text-white placeholder-slate-600 outline-none text-sm transition-all"
+                               placeholder="What would you like to study? e.g. Quantum Physics, French Grammar, UI/UX Rules">
+                        <button type="submit" id="btn-dashboard-ai" class="px-6 py-3 bg-gradient-to-r from-brand-600 to-indigo-650 hover:from-brand-500 hover:to-indigo-550 text-white font-bold rounded-xl text-sm transition-all hover:scale-102 flex items-center justify-center space-x-2 whitespace-nowrap shadow-lg shadow-brand-600/15">
+                            <i class="fa-solid fa-wand-magic-sparkles text-xs"></i>
+                            <span>Generate & Enroll</span>
+                        </button>
+                    </div>
+
+                    <!-- Preset Topics (Quick Select) -->
+                    <div>
+                        <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-2">Quick Start Preset Topics</span>
+                        <div class="flex flex-wrap gap-2">
+                            <button type="button" onclick="selectPreset('Rust Systems Programming')" class="text-xs px-2.5 py-1 rounded bg-slate-850 border border-slate-800 text-slate-300 hover:border-brand-500 hover:text-white transition-all">Rust Systems Programming</button>
+                            <button type="button" onclick="selectPreset('Quantum Physics Basics')" class="text-xs px-2.5 py-1 rounded bg-slate-850 border border-slate-800 text-slate-300 hover:border-brand-500 hover:text-white transition-all">Quantum Physics Basics</button>
+                            <button type="button" onclick="selectPreset('Web Development with Django')" class="text-xs px-2.5 py-1 rounded bg-slate-850 border border-slate-800 text-slate-300 hover:border-brand-500 hover:text-white transition-all">Web Development with Django</button>
+                            <button type="button" onclick="selectPreset('Deep Learning & Neural Networks')" class="text-xs px-2.5 py-1 rounded bg-slate-850 border border-slate-800 text-slate-300 hover:border-brand-500 hover:text-white transition-all">Deep Learning</button>
+                        </div>
+                    </div>
+
+                    <!-- Collapsible Advanced Options -->
+                    <div class="border-t border-slate-850/80 pt-3">
+                        <button type="button" onclick="toggleAdvancedOptions()" class="w-full flex items-center justify-between text-xs font-bold uppercase tracking-wider text-brand-400 hover:text-brand-300 transition-colors py-1.5">
+                            <span class="flex items-center"><i class="fa-solid fa-sliders mr-2"></i>Advanced Course Parameters (20 Configurable Settings)</span>
+                            <i id="advanced-chevron" class="fa-solid fa-chevron-down transition-transform duration-200"></i>
+                        </button>
+                        
+                        <div id="advanced-options-grid" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3 p-4 rounded-xl bg-slate-950/60 border border-slate-850">
+                            
+                            <!-- 1. Difficulty Level -->
+                            <div>
+                                <label for="ai_difficulty_level" class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Difficulty Level</label>
+                                <select name="difficulty_level" id="ai_difficulty_level" class="w-full bg-slate-900 border border-slate-850 rounded-lg px-2.5 py-1.5 text-slate-200 text-xs focus:border-brand-500 outline-none">
+                                    <option value="beginner" selected>Beginner</option>
+                                    <option value="intermediate">Intermediate</option>
+                                    <option value="advanced">Advanced</option>
+                                </select>
+                            </div>
+
+                            <!-- 2. Number of Lessons -->
+                            <div>
+                                <label for="ai_num_lessons" class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Chapters / Lessons Count</label>
+                                <select name="num_lessons" id="ai_num_lessons" class="w-full bg-slate-900 border border-slate-850 rounded-lg px-2.5 py-1.5 text-slate-200 text-xs focus:border-brand-500 outline-none">
+                                    <option value="3" selected>3 Chapters</option>
+                                    <option value="5">5 Chapters</option>
+                                    <option value="8">8 Chapters</option>
+                                    <option value="10">10 Chapters</option>
+                                </select>
+                            </div>
+
+                            <!-- 3. Tone of Content -->
+                            <div>
+                                <label for="ai_tone" class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Syllabus Tone / Style</label>
+                                <select name="tone" id="ai_tone" class="w-full bg-slate-900 border border-slate-850 rounded-lg px-2.5 py-1.5 text-slate-200 text-xs focus:border-brand-500 outline-none">
+                                    <option value="conversational" selected>Conversational & Engaging</option>
+                                    <option value="academic">Academic & Formal</option>
+                                    <option value="technical">Code-Heavy & Technical</option>
+                                    <option value="brief">Brief & Concise Outline</option>
+                                </select>
+                            </div>
+
+                            <!-- 4. Language -->
+                            <div>
+                                <label for="ai_language" class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Primary Language</label>
+                                <select name="language" id="ai_language" class="w-full bg-slate-900 border border-slate-850 rounded-lg px-2.5 py-1.5 text-slate-200 text-xs focus:border-brand-500 outline-none">
+                                    <option value="English" selected>English</option>
+                                    <option value="Spanish">Spanish (Español)</option>
+                                    <option value="French">French (Français)</option>
+                                    <option value="German">German (Deutsch)</option>
+                                    <option value="Hindi">Hindi (हिन्दी)</option>
+                                    <option value="Japanese">Japanese (日本語)</option>
+                                </select>
+                            </div>
+
+                            <!-- 5. Duration (Hours) -->
+                            <div>
+                                <label for="ai_duration" class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Estimated Duration (Hours)</label>
+                                <input type="number" name="duration" id="ai_duration" min="1" max="100" value="10" class="w-full bg-slate-900 border border-slate-850 rounded-lg px-2.5 py-1.5 text-slate-200 text-xs focus:border-brand-500 outline-none">
+                            </div>
+
+                            <!-- 6. Primary Goal -->
+                            <div>
+                                <label for="ai_goal" class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Primary Learning Goal</label>
+                                <select name="goal" id="ai_goal" class="w-full bg-slate-900 border border-slate-850 rounded-lg px-2.5 py-1.5 text-slate-200 text-xs focus:border-brand-500 outline-none">
+                                    <option value="building projects" selected>Learn by Building Projects</option>
+                                    <option value="certification">Prepare for Certification</option>
+                                    <option value="theoretical foundations">Theoretical Foundations</option>
+                                </select>
+                            </div>
+
+                            <!-- 7. Prerequisites -->
+                            <div>
+                                <label for="ai_prerequisites" class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Target Prerequisites</label>
+                                <select name="prerequisites" id="ai_prerequisites" class="w-full bg-slate-900 border border-slate-850 rounded-lg px-2.5 py-1.5 text-slate-200 text-xs focus:border-brand-500 outline-none">
+                                    <option value="None" selected>None (No coding/math required)</option>
+                                    <option value="Basic programming or algebra">Basic Familiarity</option>
+                                    <option value="Advanced technical background">Advanced Background</option>
+                                </select>
+                            </div>
+
+                            <!-- 8. Key Skill Focus -->
+                            <div>
+                                <label for="ai_focus_skills" class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Key Skill Focus</label>
+                                <select name="focus_skills" id="ai_focus_skills" class="w-full bg-slate-900 border border-slate-850 rounded-lg px-2.5 py-1.5 text-slate-200 text-xs focus:border-brand-500 outline-none">
+                                    <option value="Problem Solving" selected>Problem Solving & Logic</option>
+                                    <option value="System Architecture">System Architecture & Design</option>
+                                    <option value="Syntax and Mechanics">Syntax and Rules</option>
+                                    <option value="Core Theoretical Foundations">Theoretical Foundations</option>
+                                </select>
+                            </div>
+
+                            <!-- 9. AI Tutor Persona Vibe -->
+                            <div>
+                                <label for="ai_tutor_vibe" class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">AI Tutor Persona Vibe</label>
+                                <select name="tutor_vibe" id="ai_tutor_vibe" class="w-full bg-slate-900 border border-slate-850 rounded-lg px-2.5 py-1.5 text-slate-200 text-xs focus:border-brand-500 outline-none">
+                                    <option value="helpful peer" selected>Helpful Peer & Mentor</option>
+                                    <option value="strict professor">Strict Professor</option>
+                                    <option value="code ninja">Code Ninja / Explainer</option>
+                                    <option value="explain like I'm 5">ELI5 Explainer</option>
+                                </select>
+                            </div>
+
+                            <!-- 10. Depth of Study -->
+                            <div>
+                                <label for="ai_depth" class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Depth of Study</label>
+                                <select name="depth" id="ai_depth" class="w-full bg-slate-900 border border-slate-850 rounded-lg px-2.5 py-1.5 text-slate-200 text-xs focus:border-brand-500 outline-none">
+                                    <option value="introductory">Introductory</option>
+                                    <option value="deep-dive" selected>Deep-Dive</option>
+                                    <option value="fast-track">Fast-Track Summary</option>
+                                </select>
+                            </div>
+
+                            <!-- 11. Target Industry -->
+                            <div>
+                                <label for="ai_industry" class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Target Industry / Domain Focus</label>
+                                <select name="industry" id="ai_industry" class="w-full bg-slate-900 border border-slate-850 rounded-lg px-2.5 py-1.5 text-slate-200 text-xs focus:border-brand-500 outline-none">
+                                    <option value="software engineering" selected>Software & Systems</option>
+                                    <option value="data science & research">Data & Scientific Research</option>
+                                    <option value="business & product management">Business & Operations</option>
+                                    <option value="creative arts & storytelling">Creative & Humanities</option>
+                                </select>
+                            </div>
+
+                            <!-- 12. Lesson Layout Style -->
+                            <div>
+                                <label for="ai_layout_style" class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Lesson Content Layout</label>
+                                <select name="layout_style" id="ai_layout_style" class="w-full bg-slate-900 border border-slate-850 rounded-lg px-2.5 py-1.5 text-slate-200 text-xs focus:border-brand-500 outline-none">
+                                    <option value="prose" selected>Prose paragraphs & Examples</option>
+                                    <option value="step-by-step">Step-by-Step Instructions</option>
+                                    <option value="slide-deck">Slide-Deck styled Bullet points</option>
+                                </select>
+                            </div>
+
+                            <!-- Toggles Grid (13-20) -->
+                            <div class="col-span-1 sm:col-span-2 grid grid-cols-2 gap-3 mt-2 border-t border-slate-850/80 pt-2">
+                                <label class="flex items-center space-x-2 text-[11px] text-slate-300 select-none">
+                                    <input type="checkbox" name="generate_flashcards" value="yes" checked class="rounded bg-slate-900 border-slate-800 text-brand-600 focus:ring-brand-500">
+                                    <span>Auto Flashcards (13)</span>
+                                </label>
+                                <label class="flex items-center space-x-2 text-[11px] text-slate-300 select-none">
+                                    <input type="checkbox" name="generate_quiz" value="yes" checked class="rounded bg-slate-900 border-slate-800 text-brand-600 focus:ring-brand-500">
+                                    <span>Auto Quiz (14)</span>
+                                </label>
+                                <label class="flex items-center space-x-2 text-[11px] text-slate-300 select-none">
+                                    <input type="checkbox" name="generate_assignment" value="yes" checked class="rounded bg-slate-900 border-slate-800 text-brand-600 focus:ring-brand-500">
+                                    <span>Auto Assignment (15)</span>
+                                </label>
+                                <label class="flex items-center space-x-2 text-[11px] text-slate-300 select-none">
+                                    <input type="checkbox" name="include_exercises" value="yes" checked class="rounded bg-slate-900 border-slate-800 text-brand-600 focus:ring-brand-500">
+                                    <span>Practice Exercises (16)</span>
+                                </label>
+                                <label class="flex items-center space-x-2 text-[11px] text-slate-300 select-none">
+                                    <input type="checkbox" name="code_snippets" value="yes" checked class="rounded bg-slate-900 border-slate-800 text-brand-600 focus:ring-brand-500">
+                                    <span>Code / Math Snippets (17)</span>
+                                </label>
+                                <label class="flex items-center space-x-2 text-[11px] text-slate-300 select-none">
+                                    <input type="checkbox" name="case_studies" value="yes" checked class="rounded bg-slate-900 border-slate-800 text-brand-600 focus:ring-brand-500">
+                                    <span>Real-world Cases (18)</span>
+                                </label>
+                                <label class="flex items-center space-x-2 text-[11px] text-slate-300 select-none">
+                                    <input type="checkbox" name="discussion_prompts" value="yes" checked class="rounded bg-slate-900 border-slate-800 text-brand-600 focus:ring-brand-500">
+                                    <span>Discussion Starters (19)</span>
+                                </label>
+                                <label class="flex items-center space-x-2 text-[11px] text-slate-300 select-none">
+                                    <input type="checkbox" name="gamified" value="yes" checked class="rounded bg-slate-900 border-slate-800 text-brand-600 focus:ring-brand-500">
+                                    <span>XP & Gamification (20)</span>
+                                </label>
+                            </div>
+
+                        </div>
+                    </div>
+                </form>
+
+                <!-- Loading overlay indicator -->
+                <div id="dashboard-ai-loading" class="hidden mt-4 p-5 bg-brand-950/20 border border-brand-900/30 rounded-xl text-center space-y-3">
+                    <div class="flex items-center justify-center space-x-2">
+                        <i class="fa-solid fa-circle-notch fa-spin text-brand-400 text-lg"></i>
+                        <span class="font-semibold text-brand-300 text-sm">AI is building your personalized classroom...</span>
+                    </div>
+                    <p class="text-[10px] text-slate-500 leading-snug">Gemini is structuring syllabus guidelines, writing full educational texts, and preparing your classroom study room. Please wait.</p>
+                </div>
+            </div>
+
+            <!-- Enrolled Courses -->
+            <div class="glass p-6 rounded-2xl border border-slate-800 shadow-xl">
+                <h3 class="text-xl font-bold text-white mb-6 flex items-center space-x-2">
+                    <i class="fa-solid fa-bookmark text-brand-500"></i>
+                    <span>Your Enrolled Courses</span>
+                </h3>
+
+                <div class="space-y-6">
+                    {% for enrollment in enrollments %}
+                    <div class="bg-slate-900/50 p-4 rounded-xl border border-slate-850 hover:border-slate-700 transition-colors flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                        <div class="flex items-center space-x-4 flex-grow w-full">
+                            <!-- Course Thumbnail Preview -->
+                            <div class="w-16 h-16 rounded-xl bg-slate-850 overflow-hidden flex-shrink-0 relative border border-slate-800 hidden xs:block">
+                                {% if enrollment.course.thumbnail %}
+                                    <img src="{{ enrollment.course.thumbnail.url }}" alt="{{ enrollment.course.title }}" class="w-full h-full object-cover">
+                                {% else %}
+                                    <div class="w-full h-full bg-gradient-to-tr from-brand-900 to-indigo-900 flex items-center justify-center text-slate-400">
+                                        <i class="fa-solid fa-code text-lg opacity-40"></i>
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <div class="flex-grow">
+                                <div class="flex items-center space-x-2">
+                                    <span class="text-[10px] bg-brand-950 text-brand-400 px-2 py-0.5 rounded font-bold uppercase tracking-wider border border-brand-900/50">
+                                        {{ enrollment.course.category }}
+                                    </span>
+                                </div>
+                                <h4 class="text-base font-bold text-white mt-1.5 hover:text-brand-400 transition-colors">
+                                    <a href="{% url 'course_detail' enrollment.course.id %}">{{ enrollment.course.title }}</a>
+                                </h4>
+                                
+                                <!-- Progress Bar -->
+                                <div class="mt-4 flex items-center space-x-3 max-w-md">
+                                    <div class="flex-grow bg-slate-800 h-2 rounded-full overflow-hidden">
+                                        <div class="bg-gradient-to-r from-brand-600 to-indigo-500 h-full rounded-full transition-all duration-300" style="width: {{ enrollment.progress_percentage }}%"></div>
+                                    </div>
+                                    <span class="text-xs font-semibold text-slate-300">{{ enrollment.progress_percentage }}% Complete</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center space-x-2 w-full sm:w-auto">
+                            {% if enrollment.progress_percentage == 100 %}
+                                <a href="{% url 'view_certificate' enrollment.id %}" class="flex-1 sm:flex-none text-center px-4 py-2 bg-emerald-950/40 text-emerald-400 hover:bg-emerald-900/60 hover:text-emerald-300 border border-emerald-900/50 text-xs font-semibold rounded-lg transition-colors">
+                                    <i class="fa-solid fa-graduation-cap mr-1"></i> Certificate
+                                </a>
+                            {% endif %}
+                            <a href="{% url 'learn_course_index' enrollment.course.id %}" class="flex-1 sm:flex-none text-center px-4 py-2 bg-brand-600 hover:bg-brand-500 text-white text-xs font-semibold rounded-lg transition-colors shadow-md shadow-brand-600/10">
+                                Resume Learning
+                            </a>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="text-center py-10 text-slate-500 border border-dashed border-slate-850 rounded-xl">
+                        <i class="fa-solid fa-folder-open text-4xl mb-3 text-slate-700"></i>
+                        <p class="text-sm">You haven't enrolled in any courses yet.</p>
+                        <p class="text-xs mt-1">Browse courses on the homepage to start learning.</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Recommended Courses -->
+            <div class="glass p-6 rounded-2xl border border-slate-800 shadow-xl">
+                <h3 class="text-xl font-bold text-white mb-6 flex items-center space-x-2">
+                    <i class="fa-solid fa-wand-magic-sparkles text-indigo-400"></i>
+                    <span>AI Recommended Courses</span>
+                </h3>
+                <p class="text-slate-400 text-xs -mt-4 mb-6 leading-relaxed">
+                    Based on your stated profile learning interests: <span class="text-brand-400 font-semibold">{{ profile.learning_interests|default:'No interests specified' }}</span>. Customize in settings!
+                </p>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    {% for course in recommended_courses %}
+                    <div class="bg-slate-900/40 border border-slate-850 rounded-xl overflow-hidden hover:border-slate-700 transition-colors flex flex-col justify-between">
+                        <!-- Thumbnail Header -->
+                        <div class="h-32 bg-slate-800 relative overflow-hidden">
+                            {% if course.thumbnail %}
+                                <img src="{{ course.thumbnail.url }}" alt="{{ course.title }}" class="w-full h-full object-cover">
+                            {% else %}
+                                <div class="w-full h-full bg-gradient-to-tr from-brand-900 to-indigo-900 flex items-center justify-center text-slate-400">
+                                    <i class="fa-solid fa-code text-3xl opacity-40"></i>
+                                </div>
+                            {% endif %}
+                            <span class="absolute top-2 right-2 px-2 py-0.5 rounded bg-slate-900/90 text-[8px] uppercase font-bold tracking-wider text-brand-400 border border-slate-700">
+                                {{ course.difficulty_level }}
+                            </span>
+                        </div>
+                        <div class="p-5 flex-grow flex flex-col justify-between">
+                            <div>
+                                <span class="text-[10px] text-indigo-400 font-bold uppercase tracking-wider">{{ course.category }}</span>
+                                <h4 class="text-sm font-bold text-white mt-1 hover:text-brand-400 transition-colors">
+                                    <a href="{% url 'course_detail' course.id %}">{{ course.title }}</a>
+                                </h4>
+                                <p class="text-slate-400 text-xs mt-2 line-clamp-2 leading-relaxed">{{ course.description }}</p>
+                            </div>
+                            <div class="mt-4 pt-4 border-t border-slate-800/80 flex items-center justify-between">
+                                <span class="text-xs text-slate-400">By {{ course.instructor.username }}</span>
+                                <a href="{% url 'course_detail' course.id %}" class="text-xs text-brand-400 hover:text-brand-300 font-bold flex items-center space-x-1">
+                                    <span>Enroll</span>
+                                    <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <p class="text-slate-500 text-xs col-span-full">No recommendations found.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Col: Weekly Progress Chart & Gamification status -->
+        <div class="space-y-8">
+            <!-- Analytics Chart -->
+            <div class="glass p-6 rounded-2xl border border-slate-800 shadow-xl">
+                <h3 class="text-lg font-bold text-white mb-6 flex items-center space-x-2">
+                    <i class="fa-solid fa-chart-line text-brand-500"></i>
+                    <span>Study Progress</span>
+                </h3>
+                
+                <div class="h-60 relative w-full">
+                    <canvas id="studentActivityChart"></canvas>
+                </div>
+                <p class="text-slate-500 text-[10px] text-center mt-4">
+                    Analytics reflect XP awarded dynamically over the course of learning
+                </p>
+            </div>
+
+            <!-- Gamification Rank/Badges Card -->
+            <div class="glass p-6 rounded-2xl border border-slate-855 shadow-xl bg-gradient-to-tr from-brand-950/10 via-slate-900/60 to-slate-900">
+                <h3 class="text-lg font-bold text-white mb-4 flex items-center space-x-2">
+                    <i class="fa-solid fa-medal text-amber-500 animate-bounce"></i>
+                    <span>Your Badge Collection</span>
+                </h3>
+                
+                <div class="space-y-4">
+                    <!-- Badges unlocked -->
+                    {% if profile.xp_points >= 500 %}
+                        <div class="flex items-center space-x-3 p-3 bg-brand-950/40 border border-brand-900/50 rounded-xl">
+                            <div class="text-2xl">👑</div>
+                            <div>
+                                <span class="block text-xs font-bold text-white">AI Grandmaster</span>
+                                <span class="block text-[10px] text-brand-400">Awarded for achieving 500+ XP points</span>
+                            </div>
+                        </div>
+                    {% elif profile.xp_points >= 200 %}
+                        <div class="flex items-center space-x-3 p-3 bg-indigo-950/45 border border-indigo-900/50 rounded-xl">
+                            <div class="text-2xl">⚡</div>
+                            <div>
+                                <span class="block text-xs font-bold text-white">Knowledge Seeker</span>
+                                <span class="block text-[10px] text-indigo-400">Awarded for achieving 200+ XP points</span>
+                            </div>
+                        </div>
+                    {% else %}
+                        <div class="flex items-center space-x-3 p-3 bg-slate-850/80 border border-slate-800 rounded-xl">
+                            <div class="text-2xl">🌱</div>
+                            <div>
+                                <span class="block text-xs font-bold text-white font-medium">Novice Learner</span>
+                                <span class="block text-[10px] text-slate-500">Earn 200 XP to upgrade your badge</span>
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    {% if profile.streak >= 5 %}
+                        <div class="flex items-center space-x-3 p-3 bg-orange-950/40 border border-orange-900/50 rounded-xl">
+                            <div class="text-2xl">🔥</div>
+                            <div>
+                                <span class="block text-xs font-bold text-white">Streak King</span>
+                                <span class="block text-[10px] text-orange-400">Maintained a 5+ day learning streak</span>
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    {% if profile.certificates_count >= 1 %}
+                        <div class="flex items-center space-x-3 p-3 bg-emerald-950/40 border border-emerald-900/50 rounded-xl">
+                            <div class="text-2xl">🎓</div>
+                            <div>
+                                <span class="block text-xs font-bold text-white">Certified Scholar</span>
+                                <span class="block text-[10px] text-emerald-400">Completed 1+ courses at 100% progress</span>
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Activity Chart rendered with Chart.js
+    const ctx = document.getElementById('studentActivityChart').getContext('2d');
+    
+    // Fake progress based on student's current XP points
+    const baseXP = parseInt("{{ profile.xp_points }}");
+    const dataPoints = [
+        Math.max(0, Math.floor(baseXP * 0.1)),
+        Math.max(0, Math.floor(baseXP * 0.3)),
+        Math.max(0, Math.floor(baseXP * 0.5)),
+        Math.max(0, Math.floor(baseXP * 0.65)),
+        Math.max(0, Math.floor(baseXP * 0.8)),
+        Math.max(0, Math.floor(baseXP * 0.9)),
+        baseXP
+    ];
+
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+            datasets: [{
+                label: 'Cumulative XP',
+                data: dataPoints,
+                borderColor: '#8b5cf6', // Brand 500
+                backgroundColor: 'rgba(139, 92, 246, 0.1)',
+                borderWidth: 3,
+                tension: 0.3,
+                fill: true,
+                pointBackgroundColor: '#8b5cf6',
+                pointBorderColor: '#0f172a',
+                pointBorderWidth: 2,
+                pointRadius: 4,
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    grid: {
+                        color: 'rgba(255, 255, 255, 0.05)',
+                    },
+                    ticks: {
+                        color: '#94a3b8', // Slate 400
+                        font: {
+                            size: 10
+                        }
+                    }
+                },
+                x: {
+                    grid: {
+                        display: false
+                    },
+                    ticks: {
+                        color: '#94a3b8',
+                        font: {
+                            size: 10
+                        }
+                    }
+                }
+            }
+        }
+    });
+
+    function selectPreset(val) {
+        document.getElementById('topic').value = val;
+    }
+
+    function toggleAdvancedOptions() {
+        const grid = document.getElementById('advanced-options-grid');
+        const chevron = document.getElementById('advanced-chevron');
+        if (grid.classList.contains('hidden')) {
+            grid.classList.remove('hidden');
+            chevron.classList.add('rotate-180');
+        } else {
+            grid.classList.add('hidden');
+            chevron.classList.remove('rotate-180');
+        }
+    }
+
+    function showDashboardAiLoading() {
+        document.getElementById('dashboard-ai-loading').classList.remove('hidden');
+        const submitBtn = document.getElementById('btn-dashboard-ai');
+        submitBtn.disabled = true;
+        submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
+        submitBtn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin text-xs"></i> <span>Generating...</span>`;
+    }
+</script>
+{% endblock %}

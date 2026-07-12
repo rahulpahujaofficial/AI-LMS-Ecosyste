@@ -1,0 +1,158 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Submit Assignment - {{ assignment.title }}{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto px-4 py-12">
+    <!-- Breadcrumb -->
+    <div class="flex items-center space-x-2 text-xs text-slate-400 mb-6">
+        <a href="{% url 'learn_course_index' course.id %}" class="hover:text-white transition-colors">Classroom</a>
+        <i class="fa-solid fa-chevron-right text-[8px]"></i>
+        <span class="text-slate-200">Assignment Submission</span>
+    </div>
+
+    <!-- Layout Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        
+        <!-- Left: Details & Form (8 cols) -->
+        <div class="lg:col-span-8 space-y-6">
+            
+            <!-- Assignment Brief -->
+            <div class="glass border border-slate-800 rounded-2xl p-6 shadow-xl">
+                <span class="text-xs text-brand-500 font-bold uppercase tracking-wider">Assignment Details</span>
+                <h1 class="text-2xl font-extrabold text-white mt-1">{{ assignment.title }}</h1>
+                <div class="flex items-center space-x-4 text-xs text-slate-400 mt-3 pb-4 border-b border-slate-850">
+                    <span><i class="fa-solid fa-star text-amber-500 mr-1.5"></i> Max Score: {{ assignment.max_score }}</span>
+                    <span><i class="fa-solid fa-calendar text-rose-500 mr-1.5"></i> Deadline: {{ assignment.deadline|date:"M d, Y H:i" }}</span>
+                </div>
+                <div class="mt-4 text-xs text-slate-350 leading-relaxed whitespace-pre-wrap">
+                    <span class="block text-slate-400 font-bold uppercase tracking-wider text-[10px] mb-2">Instructions / Rubric Guidelines</span>
+                    {{ assignment.description }}
+                </div>
+            </div>
+
+            <!-- Submission Area -->
+            {% if not existing_submission %}
+            <div class="glass border border-slate-850 rounded-2xl p-6 shadow-xl">
+                <h3 class="text-lg font-bold text-white mb-4">Add Submission</h3>
+                
+                <form method="POST" action="{% url 'submit_assignment' course.id assignment.id %}" enctype="multipart/form-data" class="space-y-5">
+                    {% csrf_token %}
+
+                    <div>
+                        <label for="submission_text" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Written Submission (Essay, Code, Notes)</label>
+                        <textarea name="submission_text" id="submission_text" rows="8" required
+                                  class="w-full bg-slate-900 border border-slate-850 focus:border-brand-500 focus:ring-1 focus:ring-brand-500 rounded-xl px-4 py-3 text-white placeholder-slate-600 outline-none text-sm transition-all custom-scrollbar resize-none font-mono"
+                                  placeholder="Type or paste your solutions here..."></textarea>
+                    </div>
+
+                    <div>
+                        <label for="submission_file" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Attach Submission File (Optional)</label>
+                        <input type="file" name="submission_file" id="submission_file"
+                               class="w-full bg-slate-900 border border-slate-850 focus:border-brand-500 focus:ring-1 focus:ring-brand-500 rounded-xl px-4 py-3 text-slate-400 outline-none text-sm transition-all file:mr-4 file:py-1 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-slate-850 file:text-slate-300 file:cursor-pointer">
+                    </div>
+
+                    <button type="submit" class="w-full py-3 bg-brand-600 hover:bg-brand-500 text-white font-bold rounded-xl transition-all shadow-lg shadow-brand-600/30 hover:scale-102 flex items-center justify-center space-x-2">
+                        <i class="fa-solid fa-robot animate-pulse"></i>
+                        <span>Trigger AI Evaluation & Submit</span>
+                    </button>
+                </form>
+            </div>
+            {% else %}
+            <!-- Already Submitted -->
+            <div class="glass border border-slate-800 rounded-2xl p-6 shadow-xl space-y-4">
+                <div class="flex items-center justify-between border-b border-slate-850 pb-4">
+                    <h3 class="text-base font-bold text-white">Your Submission</h3>
+                    <span class="text-xs bg-emerald-950 text-emerald-400 px-2 py-0.5 rounded font-bold border border-emerald-900/40">
+                        <i class="fa-solid fa-circle-check mr-1"></i> Submitted
+                    </span>
+                </div>
+                <div class="p-4 bg-slate-900/60 border border-slate-850 rounded-xl text-xs font-mono text-slate-300 max-h-60 overflow-y-auto custom-scrollbar whitespace-pre-wrap">
+                    {{ existing_submission.submission_text }}
+                </div>
+            </div>
+            {% endif %}
+
+        </div>
+
+        <!-- Right: Smart AI Evaluator Report (4 cols) -->
+        <div class="lg:col-span-4">
+            {% if existing_submission %}
+            <div class="glass border border-slate-800 rounded-2xl shadow-xl overflow-hidden bg-gradient-to-b from-slate-900 to-brand-950/5">
+                <div class="p-5 bg-slate-950 border-b border-slate-800 flex items-center justify-between">
+                    <div class="flex items-center space-x-2">
+                        <div class="w-7 h-7 bg-brand-600/10 text-brand-400 border border-brand-500/20 rounded-lg flex items-center justify-center text-sm shadow">
+                            <i class="fa-solid fa-microchip"></i>
+                        </div>
+                        <span class="text-xs font-extrabold text-white">AI Smart Evaluation</span>
+                    </div>
+                </div>
+
+                <div class="p-5 space-y-6">
+                    <!-- Suggested Score -->
+                    <div class="text-center p-4 bg-slate-950/60 border border-slate-850 rounded-xl">
+                        <span class="block text-[10px] text-slate-400 uppercase tracking-widest font-bold mb-1">AI Suggested Score</span>
+                        <span class="text-3xl font-extrabold text-brand-400">{{ existing_submission.ai_score }} / 100</span>
+                    </div>
+
+                    <!-- Instructor final score -->
+                    <div class="text-center p-4 bg-slate-950/60 border border-slate-850 rounded-xl">
+                        <span class="block text-[10px] text-slate-400 uppercase tracking-widest font-bold mb-1">Instructor Final Grade</span>
+                        {% if existing_submission.instructor_grade is not None %}
+                            <span class="text-3xl font-extrabold text-emerald-400">{{ existing_submission.instructor_grade }} / 100</span>
+                        {% else %}
+                            <span class="text-xs font-semibold text-slate-500 italic block mt-1.5">Pending Instructor Review</span>
+                        {% endif %}
+                    </div>
+
+                    <!-- AI Critique Content -->
+                    <div class="space-y-3">
+                        <span class="block text-[10px] text-slate-400 uppercase tracking-widest font-bold">Feedback Details</span>
+                        <script type="text/plain" id="raw-feedback">{{ existing_submission.ai_feedback }}</script>
+                        <div class="p-4 bg-slate-950/40 border border-slate-850 rounded-xl text-[11px] leading-relaxed text-slate-350 custom-scrollbar overflow-y-auto max-h-96 prose prose-invert" id="aiFeedbackMarkdown">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <!-- Guidelines placeholder -->
+            <div class="glass border border-slate-850 rounded-2xl p-6 text-center text-slate-500 space-y-3">
+                <i class="fa-solid fa-brain text-4xl text-slate-700"></i>
+                <p class="text-xs">Once submitted, our Gemini model evaluates your work's grammatical structure, logical correctness, similarity metrics, and outputs improvement guidelines.</p>
+            </div>
+            {% endif %}
+        </div>
+
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function safeMarked(text) {
+        if (typeof marked !== 'undefined') {
+            if (typeof marked.parse === 'function') {
+                return marked.parse(text);
+            } else if (typeof marked === 'function') {
+                return marked(text);
+            }
+        }
+        let div = document.createElement('div');
+        div.innerText = text;
+        let formatted = div.innerHTML;
+        formatted = formatted.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+        formatted = formatted.replace(/\*(.*?)\*/g, '<em>$1</em>');
+        formatted = formatted.replace(/`([^`]+)`/g, '<code class="bg-slate-800 px-1 py-0.5 rounded text-rose-400 font-mono text-xs">$1</code>');
+        formatted = formatted.replace(/\n/g, '<br>');
+        return formatted;
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const rawEl = document.getElementById('raw-feedback');
+        const feedbackDiv = document.getElementById('aiFeedbackMarkdown');
+        if(rawEl && feedbackDiv) {
+            feedbackDiv.innerHTML = safeMarked(rawEl.textContent.trim());
+        }
+    });
+</script>
+{% endblock %}

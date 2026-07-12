@@ -1,0 +1,115 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Global Discussion Lounge - AI-LMS Platform{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    
+    <!-- Header -->
+    <div class="mb-8 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div>
+            <h1 class="text-3xl font-extrabold text-white tracking-tight flex items-center gap-3">
+                <span class="p-2.5 rounded-xl bg-teal-600/10 border border-teal-500/20 text-teal-400">
+                    <i class="fa-solid fa-comments"></i>
+                </span>
+                Global Discussion Lounge
+            </h1>
+            <p class="text-sm text-slate-400 mt-2">Connect with peers, seek assistance on course assignments, and share technical resources.</p>
+        </div>
+        
+        <!-- Search bar -->
+        <form method="GET" action="{% url 'global_forum' %}" class="flex gap-2 max-w-sm w-full">
+            <input type="text" name="q" value="{{ q|default:'' }}" placeholder="Search discussions..."
+                   class="bg-slate-950 border border-slate-850 focus:border-teal-500 rounded-xl px-4 py-2 text-xs text-white outline-none w-full">
+            <button type="submit" class="px-4 py-2 bg-slate-900 border border-slate-850 hover:border-slate-700 text-slate-300 rounded-xl text-xs font-semibold">
+                Search
+            </button>
+        </form>
+    </div>
+
+    <!-- Grid Layout -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        
+        <!-- Left Pane: Posts List (8 Cols) -->
+        <div class="lg:col-span-8 space-y-6">
+            
+            {% if posts %}
+                <div class="space-y-4">
+                    {% for post in posts %}
+                    <div class="glass border border-slate-850 hover:border-slate-800 rounded-2xl p-5 shadow-md bg-gradient-to-tr from-slate-900/60 to-slate-950 transition-all duration-200">
+                        <div class="flex items-center gap-2.5 text-[10px] text-slate-500 font-semibold mb-2">
+                            <span class="px-2 py-0.5 rounded bg-slate-950 border border-slate-850 text-slate-400">
+                                {{ post.course.category|default:"General" }}
+                            </span>
+                            <span>•</span>
+                            <span class="text-slate-400">{{ post.author.username }}</span>
+                            <span>•</span>
+                            <span>{{ post.created_at|timesince }} ago</span>
+                        </div>
+                        
+                        <!-- Post details link -->
+                        <a href="{% url 'view_post' course_id=post.course.id post_id=post.id %}" class="block group">
+                            <h3 class="text-sm font-bold text-white group-hover:text-teal-400 transition-colors leading-snug">
+                                {{ post.title }}
+                            </h3>
+                            <p class="text-xs text-slate-400 mt-2 line-clamp-3 leading-relaxed">
+                                {{ post.content }}
+                            </p>
+                        </a>
+                        
+                        <!-- Action Stats -->
+                        <div class="mt-4 pt-4 border-t border-slate-850/60 flex items-center justify-between text-[11px] text-slate-500">
+                            <a href="{% url 'view_post' course_id=post.course.id post_id=post.id %}" class="hover:text-teal-400 font-semibold flex items-center gap-1">
+                                <i class="fa-regular fa-comment"></i> View Discussion Thread & Replies
+                            </a>
+                            <span class="text-slate-400 font-bold"><i class="fa-solid fa-graduation-cap"></i> {{ post.course.title }}</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="glass border border-slate-850 rounded-2xl p-10 text-center space-y-4 bg-gradient-to-b from-slate-900 to-slate-950">
+                    <div class="w-16 h-16 bg-slate-950 border border-slate-850 rounded-2xl flex items-center justify-center mx-auto text-slate-500">
+                        <i class="fa-solid fa-comments text-2xl"></i>
+                    </div>
+                    <h3 class="text-base font-bold text-white">No Discussion Threads Found</h3>
+                    <p class="text-xs text-slate-400 max-w-md mx-auto">Be the first to open a new conversation topic or ask a question regarding your syllabus tracks using the form on the right.</p>
+                </div>
+            {% endif %}
+
+        </div>
+
+        <!-- Right Pane: Create New Thread Box (4 Cols) -->
+        <div class="lg:col-span-4 space-y-6">
+            
+            <div class="glass border border-slate-850 rounded-2xl p-5 bg-gradient-to-b from-slate-900 to-slate-950 shadow-xl md:sticky md:top-24">
+                <h3 class="text-xs font-bold text-slate-400 uppercase tracking-widest border-b border-slate-850 pb-3 mb-4 flex items-center gap-2">
+                    <i class="fa-solid fa-pencil text-teal-400"></i> Open New Thread
+                </h3>
+                
+                <form method="POST" action="{% url 'create_global_post' %}" class="space-y-4">
+                    {% csrf_token %}
+                    
+                    <div>
+                        <label for="post-title" class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">Thread Title</label>
+                        <input type="text" id="post-title" name="title" required placeholder="What is on your mind?"
+                               class="w-full bg-slate-950 border border-slate-850 focus:border-teal-500 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none">
+                    </div>
+                    
+                    <div>
+                        <label for="post-content" class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">Description / Question</label>
+                        <textarea id="post-content" name="content" required placeholder="Describe your question or idea in detail..."
+                                  class="w-full h-32 bg-slate-950 border border-slate-850 focus:border-teal-500 rounded-xl p-3.5 text-xs text-white outline-none resize-none"></textarea>
+                    </div>
+                    
+                    <button type="submit" class="w-full py-2.5 bg-teal-600 hover:bg-teal-500 text-white font-bold rounded-xl text-xs transition-colors shadow-lg shadow-teal-600/10 flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-paper-plane text-[10px]"></i> Post Thread (+5 XP)
+                    </button>
+                </form>
+            </div>
+
+        </div>
+
+    </div>
+</div>
+{% endblock %}

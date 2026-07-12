@@ -1,0 +1,167 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Create Assignment - {{ course.title }}{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto px-4 py-12">
+    <!-- Header -->
+    <div class="mb-8">
+        <h1 class="text-3xl font-extrabold text-white">Create Assignment</h1>
+        <p class="text-slate-400 text-sm mt-1">Specify homework instructions, maximum grading metrics, and submission deadlines</p>
+    </div>
+
+    <!-- Form Panel -->
+    <div class="glass border border-slate-800 rounded-2xl p-6 sm:p-8 shadow-xl">
+        <form method="POST" action="{% url 'create_assignment' course.id %}" class="space-y-6">
+            {% csrf_token %}
+
+            <!-- Mode Tabs -->
+            <div class="flex border-b border-slate-850 mb-6">
+                <button type="button" id="tab-manual" onclick="setMode('manual')"
+                        class="flex-1 pb-3 text-center border-b-2 border-brand-500 text-brand-400 font-semibold text-sm transition-all focus:outline-none">
+                    <i class="fa-solid fa-pen-clip mr-2"></i>Manual Design
+                </button>
+                <button type="button" id="tab-ai" onclick="setMode('ai')"
+                        class="flex-1 pb-3 text-center border-b-2 border-transparent text-slate-400 hover:text-slate-200 font-semibold text-sm transition-all focus:outline-none">
+                    <i class="fa-solid fa-wand-magic-sparkles mr-2 text-brand-400"></i>AI Autopilot Draft
+                </button>
+            </div>
+
+            <input type="hidden" name="generation_mode" id="generation_mode" value="manual">
+
+            <!-- Manual Fields -->
+            <div id="manual-fields" class="space-y-6">
+                <div>
+                    <label for="title" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Assignment Title</label>
+                    <input type="text" name="title" id="title" required placeholder="e.g. Project 1: Building a Recursive Algorithm Tracker"
+                           class="w-full bg-slate-900 border border-slate-850 focus:border-brand-500 focus:ring-1 focus:ring-brand-500 rounded-xl px-4 py-3 text-white outline-none text-sm transition-all">
+                </div>
+
+                <div>
+                    <label for="description" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Rubric Guidelines (Detailed Instructions)</label>
+                    <textarea name="description" id="description" rows="5" required
+                              class="w-full bg-slate-900 border border-slate-850 focus:border-brand-500 focus:ring-1 focus:ring-brand-500 rounded-xl px-4 py-3 text-white placeholder-slate-650 outline-none text-sm transition-all custom-scrollbar resize-none"
+                              placeholder="List out the guidelines. The Gemini API reads these instructions to evaluate student submissions."></textarea>
+                </div>
+            </div>
+
+            <!-- AI Fields -->
+            <div id="ai-fields" class="hidden space-y-6">
+                <div class="bg-brand-950/20 border border-brand-900/35 rounded-xl p-4 text-xs text-slate-400 flex items-start space-x-3 mb-4">
+                    <i class="fa-solid fa-circle-info text-brand-400 text-sm mt-0.5"></i>
+                    <div class="leading-relaxed">
+                        <span class="block font-bold text-white mb-1">AI Autopilot Assignment Generation</span>
+                        Select your parameters. Gemini will analyze the lessons, write professional homework instructions, structure a comprehensive rubric guidelines block, and define a matching title.
+                    </div>
+                </div>
+
+                <div>
+                    <label for="difficulty" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Assignment Difficulty</label>
+                    <div class="relative">
+                        <select name="difficulty" id="difficulty"
+                                class="w-full bg-slate-900 border border-slate-850 focus:border-brand-500 focus:ring-1 focus:ring-brand-500 rounded-xl px-4 py-3 text-white outline-none text-sm transition-all appearance-none cursor-pointer">
+                            <option value="beginner">Beginner</option>
+                            <option value="intermediate" selected>Intermediate</option>
+                            <option value="advanced">Advanced</option>
+                        </select>
+                        <div class="absolute inset-y-0 right-0 flex items-center pr-4 pointer-events-none text-slate-400">
+                            <i class="fa-solid fa-chevron-down text-xs"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="focus" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Assignment Focus Style</label>
+                    <div class="relative">
+                        <select name="focus" id="focus"
+                                class="w-full bg-slate-900 border border-slate-850 focus:border-brand-500 focus:ring-1 focus:ring-brand-500 rounded-xl px-4 py-3 text-white outline-none text-sm transition-all appearance-none cursor-pointer">
+                            <option value="coding project" selected>Coding Project / Software Prototype</option>
+                            <option value="essay">Essay / Conceptual Overview</option>
+                            <option value="case study">Real-world Case Study Analysis</option>
+                            <option value="research paper">Research Paper / Literature Review</option>
+                        </select>
+                        <div class="absolute inset-y-0 right-0 flex items-center pr-4 pointer-events-none text-slate-400">
+                            <i class="fa-solid fa-chevron-down text-xs"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="lesson_focus" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Lesson Focus / Syllabus Context</label>
+                    <div class="relative">
+                        <select name="lesson_focus" id="lesson_focus"
+                                class="w-full bg-slate-900 border border-slate-850 focus:border-brand-500 focus:ring-1 focus:ring-brand-500 rounded-xl px-4 py-3 text-white outline-none text-sm transition-all appearance-none cursor-pointer">
+                            <option value="all" selected>All Lessons (Whole Course)</option>
+                            {% for lesson in lessons %}
+                                <option value="{{ lesson.id }}">Lesson {{ lesson.order }}: {{ lesson.title }}</option>
+                            {% endfor %}
+                        </select>
+                        <div class="absolute inset-y-0 right-0 flex items-center pr-4 pointer-events-none text-slate-400">
+                            <i class="fa-solid fa-chevron-down text-xs"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Common Fields -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <div>
+                    <label for="max_score" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Maximum Score</label>
+                    <input type="number" name="max_score" id="max_score" required min="1" value="100"
+                           class="w-full bg-slate-900 border border-slate-850 focus:border-brand-500 focus:ring-1 focus:ring-brand-500 rounded-xl px-4 py-3 text-white outline-none text-sm transition-all">
+                </div>
+                <div>
+                    <label for="deadline" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Submission Deadline</label>
+                    <input type="datetime-local" name="deadline" id="deadline" required
+                           class="w-full bg-slate-900 border border-slate-850 focus:border-brand-500 focus:ring-1 focus:ring-brand-500 rounded-xl px-4 py-3 text-white outline-none text-sm transition-all">
+                </div>
+            </div>
+
+            <!-- Action buttons -->
+            <div class="flex items-center justify-end space-x-4 pt-4 border-t border-slate-800">
+                <a href="{% url 'learn_course_index' course.id %}" class="px-5 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white rounded-xl transition-colors text-sm font-semibold border border-slate-750">
+                    Cancel
+                </a>
+                <button type="submit" class="px-6 py-2.5 bg-brand-600 hover:bg-brand-500 text-white font-bold rounded-xl transition-all shadow-lg shadow-brand-600/30 hover:scale-102 text-sm">
+                    Publish Assignment
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function setMode(mode) {
+    const tabManual = document.getElementById('tab-manual');
+    const tabAI = document.getElementById('tab-ai');
+    const manualFields = document.getElementById('manual-fields');
+    const aiFields = document.getElementById('ai-fields');
+    const modeInput = document.getElementById('generation_mode');
+    
+    const titleInput = document.getElementById('title');
+    const descInput = document.getElementById('description');
+
+    if (mode === 'ai') {
+        modeInput.value = 'ai';
+        aiFields.classList.remove('hidden');
+        manualFields.classList.add('hidden');
+        
+        titleInput.removeAttribute('required');
+        descInput.removeAttribute('required');
+
+        tabAI.className = "flex-1 pb-3 text-center border-b-2 border-brand-500 text-brand-400 font-semibold text-sm transition-all focus:outline-none";
+        tabManual.className = "flex-1 pb-3 text-center border-b-2 border-transparent text-slate-400 hover:text-slate-200 font-semibold text-sm transition-all focus:outline-none";
+    } else {
+        modeInput.value = 'manual';
+        manualFields.classList.remove('hidden');
+        aiFields.classList.add('hidden');
+        
+        titleInput.setAttribute('required', '');
+        descInput.setAttribute('required', '');
+
+        tabManual.className = "flex-1 pb-3 text-center border-b-2 border-brand-500 text-brand-400 font-semibold text-sm transition-all focus:outline-none";
+        tabAI.className = "flex-1 pb-3 text-center border-b-2 border-transparent text-slate-400 hover:text-slate-200 font-semibold text-sm transition-all focus:outline-none";
+    }
+}
+</script>
+{% endblock %}

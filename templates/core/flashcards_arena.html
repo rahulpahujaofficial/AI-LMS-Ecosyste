@@ -1,0 +1,366 @@
+{% extends 'core/base.html' %}
+
+{% block title %}AI Flashcard Arena - AI-LMS Platform{% endblock %}
+
+{% block extra_head %}
+<style>
+    .perspective-1000 {
+        perspective: 1000px;
+    }
+    .backface-hidden {
+        backface-visibility: hidden;
+    }
+    .transform-style-3d {
+        transform-style: preserve-3d;
+    }
+    .rotate-y-180 {
+        transform: rotateY(180deg);
+    }
+    .card-flipped {
+        transform: rotateY(180deg);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- Header -->
+    <div class="mb-8 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div>
+            <h1 class="text-3xl font-extrabold text-white tracking-tight flex items-center gap-3">
+                <span class="p-2.5 rounded-xl bg-indigo-600/10 border border-indigo-500/20 text-indigo-400">
+                    <i class="fa-solid fa-clone"></i>
+                </span>
+                AI Flashcards Arena
+            </h1>
+            <p class="text-sm text-slate-400 mt-2">Study flashcard decks generated automatically by AI from your course lectures, or generate new decks instantly.</p>
+        </div>
+        
+        <!-- Toggle Builder -->
+        <div>
+            <button onclick="toggleAiDeckBuilder()" class="px-5 py-2.5 bg-brand-600 hover:bg-brand-500 text-white font-bold rounded-xl transition-all shadow-lg shadow-brand-600/20 flex items-center gap-2">
+                <i class="fa-solid fa-magic animate-bounce"></i> <span>Build AI Deck</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- AI Deck Builder (Collapsible Panel) -->
+    <div id="ai-deck-builder-panel" class="hidden glass border border-slate-850 rounded-2xl p-6 shadow-xl mb-8 bg-gradient-to-tr from-slate-900 via-slate-900 to-brand-950/20 relative overflow-hidden">
+        <div class="absolute top-0 right-0 w-48 h-48 bg-brand-600/5 rounded-full blur-3xl -z-10"></div>
+        <h3 class="text-sm font-bold text-white flex items-center gap-2 mb-2"><i class="fa-solid fa-wand-magic-sparkles text-brand-400"></i> Generate Custom AI Flashcard Deck</h3>
+        <p class="text-xs text-slate-400 mb-6">Describe any subject or topic, select deck count, and our AI will build custom flashcards for you.</p>
+        
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-end">
+            <div class="md:col-span-2">
+                <label for="ai-deck-topic" class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">Deck Topic / Concept</label>
+                <input type="text" id="ai-deck-topic" placeholder="e.g. JavaScript Closures, Quantum Entanglement, French Verb Conjugations"
+                       class="w-full bg-slate-950 border border-slate-850 focus:border-brand-500 rounded-xl px-4 py-2.5 text-xs text-white outline-none">
+            </div>
+            <div>
+                <label for="ai-deck-count" class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">Number of Cards</label>
+                <select id="ai-deck-count" class="w-full bg-slate-950 border border-slate-850 focus:border-brand-500 rounded-xl px-4 py-2.5 text-xs text-slate-300 outline-none">
+                    <option value="3">3 Cards</option>
+                    <option value="5" selected>5 Cards</option>
+                    <option value="8">8 Cards</option>
+                    <option value="12">12 Cards</option>
+                </select>
+            </div>
+        </div>
+        
+        <div class="mt-6 flex justify-end gap-3">
+            <button onclick="toggleAiDeckBuilder()" class="px-4 py-2 bg-slate-850 text-slate-400 hover:text-white rounded-xl text-xs font-semibold">Cancel</button>
+            <button onclick="generateAiDeck()" id="btn-build-deck" class="px-5 py-2 bg-brand-600 hover:bg-brand-500 text-white rounded-xl text-xs font-bold shadow-lg shadow-brand-500/10">Generate Deck</button>
+        </div>
+
+        <!-- AI deck building indicator -->
+        <div id="ai-deck-loading" class="hidden mt-6 p-4 bg-brand-950/20 border border-brand-900/30 rounded-xl text-center space-y-2">
+            <i class="fa-solid fa-spinner animate-spin text-brand-400 text-lg"></i>
+            <p class="text-xs text-slate-300">Consulting AI model to draft flashcards...</p>
+        </div>
+    </div>
+
+    <!-- Active Deck Workspace -->
+    <div id="deck-workspace" class="glass border border-slate-850 rounded-2xl p-6 sm:p-8 shadow-xl bg-gradient-to-b from-slate-900 to-slate-950 mb-8 {% if not flashcards %}hidden{% endif %}">
+        <div class="flex items-center justify-between border-b border-slate-850 pb-4 mb-6">
+            <div>
+                <span id="active-deck-title" class="text-sm font-bold text-white">Active Studying Deck</span>
+                <span id="active-deck-progress" class="text-[10px] text-brand-400 font-bold ml-2">Card 1 of 5</span>
+            </div>
+            <div class="flex items-center gap-3">
+                <span id="streak-bonus" class="text-[10px] text-amber-500 font-bold uppercase tracking-wider bg-amber-500/10 border border-amber-500/20 px-2 py-1 rounded-lg flex items-center gap-1">
+                    <i class="fa-solid fa-fire text-orange-500"></i> Streak Active
+                </span>
+            </div>
+        </div>
+
+        <!-- Flashcard Viewport -->
+        <div class="flex flex-col items-center py-8">
+            <div onclick="flipCard()" class="w-full max-w-lg h-64 perspective-1000 cursor-pointer group">
+                <!-- Inner 3D container -->
+                <div id="flashcard-inner" class="w-full h-full relative transform-style-3d transition-transform duration-500 shadow-2xl rounded-2xl border border-slate-800">
+                    
+                    <!-- Front Side -->
+                    <div class="absolute inset-0 backface-hidden bg-slate-900 rounded-2xl p-6 flex flex-col justify-between items-center text-center">
+                        <span class="text-[9px] font-bold text-slate-500 uppercase tracking-widest">FRONT / QUESTION</span>
+                        <p id="card-front-text" class="text-base sm:text-lg font-bold text-white leading-relaxed max-h-40 overflow-y-auto px-4">Loading Question...</p>
+                        <span class="text-[10px] text-brand-400 font-bold hover:text-brand-300 flex items-center gap-1 mt-2">
+                            <i class="fa-solid fa-arrows-rotate"></i> Click to Reveal Answer
+                        </span>
+                    </div>
+                    
+                    <!-- Back Side -->
+                    <div class="absolute inset-0 backface-hidden bg-gradient-to-b from-slate-900 to-indigo-950/40 rounded-2xl p-6 flex flex-col justify-between items-center text-center rotate-y-180">
+                        <span class="text-[9px] font-bold text-indigo-400 uppercase tracking-widest">BACK / ANSWER</span>
+                        <p id="card-back-text" class="text-xs sm:text-sm text-slate-200 leading-relaxed max-h-40 overflow-y-auto px-4">Loading Answer...</p>
+                        <span class="text-[10px] text-brand-400 font-bold flex items-center gap-1 mt-2">
+                            <i class="fa-solid fa-check-circle"></i> Ready to Rate Recall
+                        </span>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Spaced Repetition Buttons -->
+            <div id="spaced-rep-controls" class="hidden mt-8 flex flex-wrap justify-center gap-3">
+                <button onclick="rateRecall('hard')" class="px-4 py-2 bg-red-950/30 hover:bg-red-950/60 border border-red-900/40 text-red-400 rounded-xl text-xs font-bold flex items-center gap-1 transition-all">
+                    🔴 Hard (Review Soon)
+                </button>
+                <button onclick="rateRecall('medium')" class="px-4 py-2 bg-amber-950/30 hover:bg-amber-950/60 border border-amber-900/40 text-amber-400 rounded-xl text-xs font-bold flex items-center gap-1 transition-all">
+                    🟡 Good (Medium)
+                </button>
+                <button onclick="rateRecall('easy')" class="px-4 py-2 bg-emerald-950/30 hover:bg-emerald-950/60 border border-emerald-900/40 text-emerald-400 rounded-xl text-xs font-bold flex items-center gap-1 transition-all">
+                    🟢 Easy (Perfect Recall)
+                </button>
+            </div>
+            
+            <!-- Standard Next Navigation (If they don't want to rate) -->
+            <div id="nav-controls" class="mt-6 flex justify-center gap-4">
+                <button onclick="prevCard()" class="px-4 py-2 bg-slate-900 border border-slate-800 text-slate-400 hover:text-white rounded-xl text-xs font-semibold transition-colors">
+                    Previous Card
+                </button>
+                <button onclick="nextCard()" class="px-5 py-2 bg-slate-850 hover:bg-slate-800 text-slate-200 rounded-xl text-xs font-bold transition-all border border-slate-700">
+                    Skip / Next Card
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Empty State -->
+    <div id="empty-state" class="glass border border-slate-850 rounded-2xl p-10 text-center space-y-4 bg-gradient-to-b from-slate-900 to-slate-950 {% if flashcards %}hidden{% endif %}">
+        <div class="w-16 h-16 bg-slate-950 border border-slate-850 rounded-2xl flex items-center justify-center mx-auto text-slate-500">
+            <i class="fa-solid fa-clone text-2xl"></i>
+        </div>
+        <h3 class="text-base font-bold text-white">No Flashcard Decks Yet</h3>
+        <p class="text-xs text-slate-400 max-w-md mx-auto">Create a customized AI Flashcard deck above, or enroll in a syllabus-backed course to start building deck summaries.</p>
+        <button onclick="toggleAiDeckBuilder()" class="px-5 py-2.5 bg-brand-600 hover:bg-brand-500 text-white font-bold rounded-xl text-xs transition-colors">
+            Generate Flashcard Deck now
+        </button>
+    </div>
+
+    <!-- Decks Grid -->
+    <div class="mt-10">
+        <h3 class="text-sm font-bold text-white uppercase tracking-widest mb-6">Generated Course Decks</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {% for c in courses %}
+            <div class="glass border border-slate-850 hover:border-slate-700 rounded-2xl p-5 shadow-xl transition-all duration-200 bg-gradient-to-b from-slate-900/50 to-slate-950 flex flex-col justify-between">
+                <div>
+                    <span class="text-[9px] bg-brand-950 text-brand-400 border border-brand-900/50 px-2 py-0.5 rounded font-bold uppercase tracking-wider">
+                        {{ c.category }}
+                    </span>
+                    <h4 class="text-sm font-bold text-white mt-2 leading-snug">{{ c.title }}</h4>
+                    <p class="text-[11px] text-slate-400 mt-2 line-clamp-2">{{ c.description }}</p>
+                </div>
+                <div class="mt-4 pt-4 border-t border-slate-850/80 flex items-center justify-between">
+                    <span class="text-[10px] text-slate-500 font-semibold"><i class="fa-solid fa-copy mr-1"></i> {{ c.flashcards.count }} cards</span>
+                    <button onclick="studyDeck('{{ c.id }}', '{{ c.title|escapejs }}')" class="px-3.5 py-1.5 bg-slate-900 hover:bg-brand-600 border border-slate-800 hover:border-brand-500 text-slate-300 hover:text-white rounded-lg text-[10px] font-bold transition-all">
+                        Study Deck
+                    </button>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<script>
+    // Studied cards data container
+    let activeDeckId = null;
+    let cards = [];
+    let currentIndex = 0;
+    let cardFlipped = false;
+
+    // Load initial flashcards if backend populated any
+    {% if flashcards %}
+        activeDeckId = 'all';
+        cards = [
+            {% for fc in flashcards %}
+            {
+                id: {{ fc.id }},
+                front: "{{ fc.front|escapejs }}",
+                back: "{{ fc.back|escapejs }}"
+            },
+            {% endfor %}
+        ];
+        renderCard();
+    {% endif %}
+
+    function toggleAiDeckBuilder() {
+        const panel = document.getElementById('ai-deck-builder-panel');
+        panel.classList.toggle('hidden');
+    }
+
+    function generateAiDeck() {
+        const topic = document.getElementById('ai-deck-topic').value.trim();
+        const count = document.getElementById('ai-deck-count').value;
+        const submitBtn = document.getElementById('btn-build-deck');
+        
+        if (!topic) {
+            alert('Please specify a topic or subject.');
+            return;
+        }
+
+        submitBtn.disabled = true;
+        document.getElementById('ai-deck-loading').classList.remove('hidden');
+
+        const formData = new FormData();
+        formData.append('topic', topic);
+        formData.append('count', count);
+
+        fetch('{% url "generate_flashcards_ai_ajax" %}', {
+            method: 'POST',
+            body: formData
+        })
+        .then(res => res.json())
+        .then(data => {
+            submitBtn.disabled = false;
+            document.getElementById('ai-deck-loading').classList.add('hidden');
+            
+            if (data.success && data.flashcards.length > 0) {
+                cards = data.flashcards;
+                currentIndex = 0;
+                cardFlipped = false;
+                document.getElementById('flashcard-inner').classList.remove('card-flipped');
+                document.getElementById('spaced-rep-controls').classList.add('hidden');
+                
+                document.getElementById('active-deck-title').innerText = data.course_title;
+                document.getElementById('deck-workspace').classList.remove('hidden');
+                document.getElementById('empty-state').classList.add('hidden');
+                document.getElementById('ai-deck-builder-panel').classList.add('hidden');
+                
+                renderCard();
+                alert(`Successfully generated AI deck! +${data.xp_awarded} XP awarded.`);
+                
+                // Reload list at the bottom on reload
+            } else {
+                alert('Failed to construct deck: ' + (data.error || 'API limit reached. Please try again.'));
+            }
+        })
+        .catch(err => {
+            submitBtn.disabled = false;
+            document.getElementById('ai-deck-loading').classList.add('hidden');
+            alert('Connection error occurred.');
+        });
+    }
+
+    function studyDeck(courseId, title) {
+        // Show workspace and hide builder/empty state
+        document.getElementById('ai-deck-builder-panel').classList.add('hidden');
+        document.getElementById('empty-state').classList.add('hidden');
+        document.getElementById('active-deck-title').innerText = title;
+
+        // Temporarily show a loading state in the card viewport
+        document.getElementById('card-front-text').innerText = 'Loading deck…';
+        document.getElementById('card-back-text').innerText = '';
+        document.getElementById('deck-workspace').classList.remove('hidden');
+
+        fetch(`/flashcards/deck/${courseId}/`, {
+            method: 'GET',
+            headers: { 'X-Requested-With': 'XMLHttpRequest' }
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success && data.flashcards.length > 0) {
+                cards = data.flashcards;
+                currentIndex = 0;
+                cardFlipped = false;
+                document.getElementById('flashcard-inner').classList.remove('card-flipped');
+                document.getElementById('spaced-rep-controls').classList.add('hidden');
+                document.getElementById('active-deck-title').innerText = data.course_title;
+                renderCard();
+            } else if (data.success && data.flashcards.length === 0) {
+                document.getElementById('card-front-text').innerText = 'This deck has no cards yet.';
+                document.getElementById('card-back-text').innerText = '';
+            } else {
+                alert('Failed to load deck: ' + (data.error || 'Unknown error'));
+                document.getElementById('deck-workspace').classList.add('hidden');
+                document.getElementById('empty-state').classList.remove('hidden');
+            }
+        })
+        .catch(err => {
+            alert('Connection error while loading deck.');
+            document.getElementById('deck-workspace').classList.add('hidden');
+            document.getElementById('empty-state').classList.remove('hidden');
+        });
+    }
+
+    function renderCard() {
+        if (cards.length === 0) return;
+        const current = cards[currentIndex];
+        
+        document.getElementById('card-front-text').innerText = current.front;
+        document.getElementById('card-back-text').innerText = current.back;
+        document.getElementById('active-deck-progress').innerText = `Card ${currentIndex + 1} of ${cards.length}`;
+        
+        // Reset card flip
+        cardFlipped = false;
+        document.getElementById('flashcard-inner').classList.remove('card-flipped');
+        document.getElementById('spaced-rep-controls').classList.add('hidden');
+    }
+
+    function flipCard() {
+        cardFlipped = !cardFlipped;
+        const inner = document.getElementById('flashcard-inner');
+        if (cardFlipped) {
+            inner.classList.add('card-flipped');
+            document.getElementById('spaced-rep-controls').classList.remove('hidden');
+        } else {
+            inner.classList.remove('card-flipped');
+            document.getElementById('spaced-rep-controls').classList.add('hidden');
+        }
+    }
+
+    function nextCard() {
+        if (cards.length === 0) return;
+        currentIndex = (currentIndex + 1) % cards.length;
+        renderCard();
+    }
+
+    function prevCard() {
+        if (cards.length === 0) return;
+        currentIndex = (currentIndex - 1 + cards.length) % cards.length;
+        renderCard();
+    }
+
+    function rateRecall(rating) {
+        // Recall rating awards XP and moves to next card
+        let xpGained = 0;
+        if (rating === 'easy') xpGained = 5;
+        if (rating === 'medium') xpGained = 3;
+        if (rating === 'hard') xpGained = 1;
+        
+        // Dynamic notification
+        const bonus = document.getElementById('streak-bonus');
+        bonus.innerText = `+${xpGained} XP Awarded!`;
+        bonus.className = "text-[10px] text-emerald-400 font-bold uppercase tracking-wider bg-emerald-500/10 border border-emerald-500/20 px-2 py-1 rounded-lg flex items-center gap-1";
+        
+        setTimeout(() => {
+            bonus.innerHTML = '<i class="fa-solid fa-fire text-orange-500"></i> Streak Active';
+            bonus.className = "text-[10px] text-amber-500 font-bold uppercase tracking-wider bg-amber-500/10 border border-amber-500/20 px-2 py-1 rounded-lg flex items-center gap-1";
+        }, 1500);
+
+        setTimeout(() => {
+            nextCard();
+        }, 300);
+    }
+</script>
+{% endblock %}

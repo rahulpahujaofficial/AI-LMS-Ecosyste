@@ -1,0 +1,199 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Account Settings - AI-LMS Platform{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto px-4 py-12">
+    <!-- Header -->
+    <div class="mb-8">
+        <h1 class="text-3xl font-extrabold text-white">Profile Settings</h1>
+        <p class="text-slate-400 text-sm mt-1">Configure your personal information, interests, and AI integrations</p>
+    </div>
+
+    <!-- Form Panel -->
+    <div class="glass border border-slate-800 rounded-2xl p-6 sm:p-8 shadow-xl">
+        <form method="POST" action="{% url 'settings_panel' %}" class="space-y-6">
+            {% csrf_token %}
+
+            <!-- Section 1: AI Integration -->
+            <div class="border-b border-slate-800 pb-6">
+                <h3 class="text-lg font-bold text-white flex items-center space-x-2">
+                    <i class="fa-solid fa-brain text-brand-500"></i>
+                    <span>AI Assistant Integration</span>
+                </h3>
+                <p class="text-slate-400 text-xs mt-1 mb-4 leading-relaxed">
+                    To activate actual live AI tutoring, instant quizzes, and automatic evaluations, retrieve a free API Key from the Google AI Studio and paste it below. 
+                    If left blank, the platform will fallback to simulated smart answers.
+                </p>
+                <div>
+                    <label for="gemini_api_key" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Gemini API Key</label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-500">
+                            <i class="fa-solid fa-key"></i>
+                        </div>
+                        <input type="password" name="gemini_api_key" id="gemini_api_key" value="{{ session_key }}"
+                               class="w-full bg-slate-900 border border-slate-850 focus:border-brand-500 focus:ring-1 focus:ring-brand-500 rounded-xl pl-10 pr-4 py-3 text-white placeholder-slate-650 outline-none text-sm transition-all"
+                               placeholder="AIzaSy...">
+                    </div>
+                    {% if session_key %}
+                        <p class="text-emerald-400 text-[11px] mt-2 font-medium">
+                            <i class="fa-solid fa-circle-check mr-1"></i> API Key is active in this session.
+                        </p>
+                    {% else %}
+                        <p class="text-slate-500 text-[11px] mt-2">
+                            No API Key configured. Currently utilizing simulated AI fallback responses.
+                        </p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Section 2: General Profile -->
+            <div class="space-y-6">
+                <h3 class="text-lg font-bold text-white flex items-center space-x-2">
+                    <i class="fa-solid fa-user-gear text-indigo-400"></i>
+                    <span>Personal Profile Info</span>
+                </h3>
+                
+                <div>
+                    <label for="bio" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Biography</label>
+                    <textarea name="bio" id="bio" rows="4"
+                              class="w-full bg-slate-900 border border-slate-850 focus:border-brand-500 focus:ring-1 focus:ring-brand-500 rounded-xl px-4 py-3 text-white placeholder-slate-600 outline-none text-sm transition-all custom-scrollbar resize-none"
+                              placeholder="Tell us a little bit about yourself...">{{ profile.bio|default:'' }}</textarea>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label for="skills" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Skills (Comma separated)</label>
+                        <input type="text" name="skills" id="skills" value="{{ profile.skills|default:'' }}"
+                               class="w-full bg-slate-900 border border-slate-850 focus:border-brand-500 focus:ring-1 focus:ring-brand-500 rounded-xl px-4 py-3 text-white placeholder-slate-600 outline-none text-sm transition-all"
+                               placeholder="Python, Django, Tailwind, AI">
+                    </div>
+                    <div>
+                        <label for="learning_interests" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Learning Interests</label>
+                        <input type="text" name="learning_interests" id="learning_interests" value="{{ profile.learning_interests|default:'' }}"
+                               class="w-full bg-slate-900 border border-slate-850 focus:border-brand-500 focus:ring-1 focus:ring-brand-500 rounded-xl px-4 py-3 text-white placeholder-slate-600 outline-none text-sm transition-all"
+                               placeholder="Web Development, Generative AI, Data Science">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="preferred_learning_style" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Preferred Learning / Tutor Style</label>
+                    <div class="relative">
+                        <select name="preferred_learning_style" id="preferred_learning_style"
+                                class="w-full bg-slate-900 border border-slate-850 focus:border-brand-500 focus:ring-1 focus:ring-brand-500 rounded-xl px-4 py-3 text-white outline-none text-sm transition-all appearance-none cursor-pointer">
+                            <option value="socratic" {% if profile.preferred_learning_style == 'socratic' %}selected{% endif %}>Socratic Explainer (Asks questions to guide you)</option>
+                            <option value="code-heavy" {% if profile.preferred_learning_style == 'code-heavy' %}selected{% endif %}>Practical & Code-Heavy</option>
+                            <option value="summarized" {% if profile.preferred_learning_style == 'summarized' %}selected{% endif %}>Summarized & Fast-Track (Highlights only)</option>
+                            <option value="eli5" {% if profile.preferred_learning_style == 'eli5' %}selected{% endif %}>ELI5 (Explain Like I'm 5 / Simple Analogies)</option>
+                        </select>
+                        <div class="absolute inset-y-0 right-0 flex items-center pr-4 pointer-events-none text-slate-400">
+                            <i class="fa-solid fa-chevron-down text-xs"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 3: AI Personalization & Learning Roadmap -->
+            <div class="border-t border-slate-800 pt-6 space-y-6">
+                <h3 class="text-lg font-bold text-white flex items-center space-x-2">
+                    <i class="fa-solid fa-wand-magic-sparkles text-brand-400 animate-pulse"></i>
+                    <span>AI Personalization Assistant</span>
+                </h3>
+                <p class="text-slate-400 text-xs leading-relaxed">
+                    Based on your bio, skills, interests, and preferred tutoring tone, our AI can formulate a customized strategic learning roadmap.
+                </p>
+
+                {% if profile.ai_personalized_roadmap %}
+                    <div class="p-6 rounded-2xl bg-slate-900 border border-slate-850 shadow-inner relative overflow-hidden">
+                        <div class="absolute top-0 right-0 p-3 text-slate-700 pointer-events-none">
+                            <i class="fa-solid fa-brain text-5xl opacity-10"></i>
+                        </div>
+                        <script type="text/plain" id="raw-roadmap-markdown">{{ profile.ai_personalized_roadmap }}</script>
+                        <div id="ai-roadmap-content" class="prose prose-invert max-w-none text-xs text-slate-300 leading-relaxed custom-markdown-container">
+                        </div>
+                    </div>
+                {% else %}
+                    <div class="p-6 rounded-2xl bg-slate-950/40 border border-slate-850 border-dashed text-center">
+                        <i class="fa-solid fa-compass text-slate-700 text-3xl mb-3 block"></i>
+                        <p class="text-xs text-slate-500">No roadmap generated yet. Complete your profile details above and click the button below to generate one.</p>
+                    </div>
+                {% endif %}
+
+                <div class="flex justify-start">
+                    <button type="button"
+                            onclick="showRoadmapLoading(event)"
+                            id="btn-generate-roadmap"
+                            class="px-5 py-2.5 bg-gradient-to-r from-brand-600 to-indigo-600 hover:from-brand-500 hover:to-indigo-500 text-white font-bold rounded-xl transition-all shadow-md text-xs flex items-center space-x-2">
+                        <i class="fa-solid fa-compass"></i>
+                        <span>{% if profile.ai_personalized_roadmap %}Regenerate Career Roadmap{% else %}Generate AI Personalization Roadmap{% endif %}</span>
+                    </button>
+                </div>
+                
+                <div id="roadmap-loading" class="hidden flex items-center space-x-2 text-xs text-brand-400 animate-pulse">
+                    <i class="fa-solid fa-circle-notch fa-spin"></i>
+                    <span>Analyzing profile details and formulating personalized roadmap...</span>
+                </div>
+            </div>
+
+            <!-- Action buttons -->
+            <div class="flex items-center justify-end space-x-4 pt-4 border-t border-slate-800">
+                <a href="{% url 'dashboard' %}" class="px-5 py-2.5 bg-slate-850 hover:bg-slate-800 text-slate-400 hover:text-white rounded-xl transition-colors text-sm font-semibold border border-slate-800">
+                    Cancel
+                </a>
+                <button type="submit" class="px-6 py-2.5 bg-brand-600 hover:bg-brand-500 text-white font-bold rounded-xl transition-all shadow-lg shadow-brand-600/30 hover:scale-102 text-sm">
+                    Save Changes
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function safeMarked(text) {
+        if (typeof marked !== 'undefined') {
+            if (typeof marked.parse === 'function') {
+                return marked.parse(text);
+            } else if (typeof marked === 'function') {
+                return marked(text);
+            }
+        }
+        let div = document.createElement('div');
+        div.innerText = text;
+        let formatted = div.innerHTML;
+        formatted = formatted.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+        formatted = formatted.replace(/\*(.*?)\*/g, '<em>$1</em>');
+        formatted = formatted.replace(/`([^`]+)`/g, '<code class="bg-slate-800 px-1 py-0.5 rounded text-rose-400 font-mono text-xs">$1</code>');
+        formatted = formatted.replace(/\n/g, '<br>');
+        return formatted;
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const rawEl = document.getElementById('raw-roadmap-markdown');
+        const roadmapEl = document.getElementById('ai-roadmap-content');
+        if (rawEl && roadmapEl) {
+            roadmapEl.innerHTML = safeMarked(rawEl.textContent.trim());
+        }
+    });
+
+    function showRoadmapLoading(event) {
+        event.preventDefault();
+        const btn = document.getElementById('btn-generate-roadmap');
+        const loader = document.getElementById('roadmap-loading');
+        loader.classList.remove('hidden');
+        btn.disabled = true;
+        btn.classList.add('opacity-50', 'cursor-not-allowed');
+        btn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin text-xs"></i> <span>Generating...</span>`;
+        
+        // Append a hidden input so the POST value is still sent
+        const form = event.target.closest('form');
+        const hiddenInput = document.createElement('input');
+        hiddenInput.type = 'hidden';
+        hiddenInput.name = 'generate_ai_roadmap';
+        hiddenInput.value = 'true';
+        form.appendChild(hiddenInput);
+        
+        // Submit the form
+        form.submit();
+    }
+</script>
+{% endblock %}

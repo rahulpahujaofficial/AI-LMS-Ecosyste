@@ -1,0 +1,324 @@
+{% extends 'core/base.html' %}
+
+{% block title %}AI Learning Roadmap Builder - AI-LMS Platform{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- Header -->
+    <div class="mb-8">
+        <h1 class="text-3xl font-extrabold text-white tracking-tight flex items-center gap-3">
+            <span class="p-2.5 rounded-xl bg-violet-600/10 border border-violet-500/20 text-violet-400">
+                <i class="fa-solid fa-map-signs"></i>
+            </span>
+            AI Learning Roadmap Builder
+        </h1>
+        <p class="text-sm text-slate-400 mt-2">Map out step-by-step paths for any technical stack, career goal, or study field using automated curricula.</p>
+    </div>
+
+    <!-- Main Grid Layout -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        
+        <!-- Sidebar / Controls (4 Columns) -->
+        <div class="lg:col-span-4 space-y-6">
+            <!-- Goal Prompt Panel -->
+            <div class="glass border border-slate-850 rounded-2xl p-5 bg-gradient-to-tr from-slate-900 to-slate-950 relative overflow-hidden shadow-xl">
+                <div class="absolute top-0 right-0 w-32 h-32 bg-violet-500/5 rounded-full blur-2xl -z-10"></div>
+                <h3 class="text-[11px] font-bold text-slate-400 uppercase tracking-widest mb-3">Launch New Journey</h3>
+                
+                <div class="space-y-3">
+                    <input type="text" id="roadmap-goal" placeholder="e.g. Learn Django in 3 months"
+                           class="w-full bg-slate-950 border border-slate-850 focus:border-violet-500 rounded-xl px-4 py-2.5 text-xs text-white outline-none transition-all">
+                    
+                    <button onclick="buildRoadmap()" id="btn-build-roadmap" class="w-full py-2.5 bg-violet-600 hover:bg-violet-500 text-white font-bold rounded-xl text-xs transition-all shadow-lg shadow-violet-600/20 flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-wand-magic-sparkles animate-pulse"></i> Generate Roadmap
+                    </button>
+                </div>
+                
+                <!-- Loading -->
+                <div id="roadmap-loading" class="hidden mt-4 text-center py-2 space-y-2">
+                    <i class="fa-solid fa-compass animate-spin text-violet-400 text-lg"></i>
+                    <p class="text-[10px] text-slate-455">Charting milestones and resources...</p>
+                </div>
+            </div>
+
+            <!-- Saved Roadmaps Navigation List -->
+            <div class="glass border border-slate-850 rounded-2xl p-5 bg-gradient-to-b from-slate-900 to-slate-950 shadow-xl">
+                <h3 class="text-[11px] font-bold text-slate-400 uppercase tracking-widest border-b border-slate-850 pb-3 mb-3 flex items-center gap-1.5">
+                    <i class="fa-solid fa-folder-open text-violet-400"></i> My Curated Roadmaps
+                </h3>
+                
+                <div id="roadmap-sidebar-list" class="space-y-2.5 max-h-[380px] overflow-y-auto pr-1.5 custom-scrollbar">
+                    {% for rm in roadmaps %}
+                    <button onclick="selectRoadmap({{ rm.id }})" id="nav-roadmap-{{ rm.id }}"
+                            class="roadmap-nav-btn w-full text-left p-3 rounded-xl border border-slate-850 hover:border-slate-800 bg-slate-950/20 hover:bg-slate-950/60 transition-all flex flex-col gap-1">
+                        <span class="text-xs font-bold text-slate-200 line-clamp-1">{{ rm.title }}</span>
+                        <span class="text-[10px] text-slate-500 line-clamp-1">Goal: {{ rm.goal }}</span>
+                    </button>
+                    {% empty %}
+                    <p id="no-roadmaps-msg" class="text-xs text-slate-500 italic text-center py-6">No roadmaps generated yet.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Node Flow Display Panel (8 Columns) -->
+        <div class="lg:col-span-8">
+            <!-- Generated Roadmap Node Flow -->
+            <div id="roadmap-flow-container" class="hidden space-y-6 relative">
+                <!-- Vertical connector line -->
+                <div class="absolute left-8 top-16 bottom-4 w-0.5 bg-gradient-to-b from-violet-600 via-indigo-500 to-slate-800 hidden md:block"></div>
+                
+                <!-- Roadmap Meta Info -->
+                <div class="glass border border-slate-850 rounded-2xl p-6 bg-gradient-to-b from-slate-900 to-slate-950 shadow-xl">
+                    <h2 id="roadmap-title" class="text-lg font-bold text-white mb-2">Roadmap Details</h2>
+                    <p id="roadmap-desc" class="text-xs text-slate-450 leading-relaxed">Roadmap description...</p>
+                    <div class="mt-4 flex items-center gap-3">
+                        <span id="xp-alert" class="text-[10px] text-emerald-400 font-bold bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded-lg">
+                            +10 XP Earned
+                        </span>
+                    </div>
+                </div>
+                
+                <!-- Milestones list -->
+                <div id="milestones-list" class="space-y-6">
+                    <!-- Dynamically populated -->
+                </div>
+            </div>
+
+            <!-- Empty State -->
+            <div id="roadmap-empty" class="glass border border-slate-850 rounded-2xl p-12 text-center space-y-4 bg-gradient-to-b from-slate-900 to-slate-950 shadow-xl h-full flex flex-col items-center justify-center">
+                <div class="w-16 h-16 bg-slate-950 border border-slate-850 rounded-2xl flex items-center justify-center text-slate-500 shadow-inner">
+                    <i class="fa-solid fa-map-signs text-2xl"></i>
+                </div>
+                <h3 class="text-base font-bold text-white">No Roadmap Selected</h3>
+                <p class="text-xs text-slate-400 max-w-md mx-auto">Select a saved roadmap from the sidebar, or generate a new customized curriculum by writing your target goal.</p>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    // All user roadmaps stored on page load
+    const userRoadmaps = {{ roadmaps_json|safe }};
+    let activeRoadmapId = null;
+
+    document.addEventListener('DOMContentLoaded', () => {
+        // Automatically select the first roadmap if one exists
+        if (userRoadmaps && userRoadmaps.length > 0) {
+            selectRoadmap(userRoadmaps[0].id);
+        }
+    });
+
+    function selectRoadmap(roadmapId) {
+        // Find roadmap data
+        const roadmap = userRoadmaps.find(r => r.id === roadmapId);
+        if (!roadmap) return;
+        
+        activeRoadmapId = roadmapId;
+        
+        // Highlight active sidebar item
+        document.querySelectorAll('.roadmap-nav-btn').forEach(btn => {
+            btn.classList.remove('border-violet-600/40', 'bg-violet-950/10', 'hover:bg-violet-950/20');
+            btn.classList.add('border-slate-850', 'bg-slate-950/20');
+        });
+        const activeNavBtn = document.getElementById(`nav-roadmap-${roadmapId}`);
+        if (activeNavBtn) {
+            activeNavBtn.classList.remove('border-slate-850', 'bg-slate-950/20');
+            activeNavBtn.classList.add('border-violet-600/40', 'bg-violet-950/10', 'hover:bg-violet-950/20');
+        }
+        
+        renderRoadmap(roadmap);
+    }
+
+    function buildRoadmap() {
+        const goal = document.getElementById('roadmap-goal').value.trim();
+        const btn = document.getElementById('btn-build-roadmap');
+        const loader = document.getElementById('roadmap-loading');
+        
+        if (!goal) {
+            alert('Please specify your goal.');
+            return;
+        }
+
+        btn.disabled = true;
+        loader.classList.remove('hidden');
+
+        const formData = new FormData();
+        formData.append('goal', goal);
+
+        fetch('{% url "generate_roadmap_ai_ajax" %}', {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-CSRFToken': '{{ csrf_token }}'
+            }
+        })
+        .then(res => res.json())
+        .then(data => {
+            btn.disabled = false;
+            loader.classList.add('hidden');
+            
+            if (data.success && data.roadmap) {
+                // Add new roadmap to local list
+                userRoadmaps.unshift(data.roadmap);
+                
+                // Add to sidebar DOM
+                const sidebarList = document.getElementById('roadmap-sidebar-list');
+                const noMsg = document.getElementById('no-roadmaps-msg');
+                if (noMsg) noMsg.remove();
+                
+                const navBtn = document.createElement('button');
+                navBtn.id = `nav-roadmap-${data.roadmap.id}`;
+                navBtn.onclick = () => selectRoadmap(data.roadmap.id);
+                navBtn.className = "roadmap-nav-btn w-full text-left p-3 rounded-xl border border-slate-850 hover:border-slate-800 bg-slate-950/20 hover:bg-slate-950/60 transition-all flex flex-col gap-1";
+                navBtn.innerHTML = `
+                    <span class="text-xs font-bold text-slate-200 line-clamp-1">${data.roadmap.title}</span>
+                    <span class="text-[10px] text-slate-500 line-clamp-1">Goal: ${data.roadmap.goal}</span>
+                `;
+                sidebarList.insertBefore(navBtn, sidebarList.firstChild);
+                
+                // Clear input
+                document.getElementById('roadmap-goal').value = '';
+                
+                // Select newly generated roadmap
+                selectRoadmap(data.roadmap.id);
+                
+                alert(`Successfully generated AI roadmap! +${data.xp_awarded} XP awarded.`);
+            } else {
+                alert('Roadmap construction failed: ' + (data.error || 'API limit reached.'));
+            }
+        })
+        .catch(err => {
+            console.error(err);
+            btn.disabled = false;
+            loader.classList.add('hidden');
+            alert('Connection error occurred.');
+        });
+    }
+
+    function renderRoadmap(roadmap) {
+        document.getElementById('roadmap-title').innerText = roadmap.title;
+        document.getElementById('roadmap-desc').innerText = roadmap.description;
+        
+        const list = document.getElementById('milestones-list');
+        list.innerHTML = '';
+        
+        roadmap.milestones.forEach((milestone, idx) => {
+            const node = document.createElement('div');
+            node.className = "flex flex-col md:flex-row gap-6 items-start relative";
+            
+            // Resource nodes links list
+            let resourceListHtml = '';
+            if (milestone.resources && milestone.resources.length > 0) {
+                milestone.resources.forEach(res => {
+                    resourceListHtml += `
+                        <li class="flex items-center gap-2 text-[11px] text-slate-350">
+                            <i class="fa-solid fa-circle-play text-[7px] text-violet-400"></i>
+                            <span>${res}</span>
+                        </li>
+                    `;
+                });
+            }
+
+            const buttonClass = milestone.is_completed 
+                ? "px-3.5 py-1.5 bg-emerald-600 border border-emerald-500 text-white rounded-lg text-[10px] font-bold transition-all flex items-center gap-1"
+                : "px-3.5 py-1.5 bg-slate-900 hover:bg-emerald-600/20 border border-slate-800 hover:border-emerald-500 text-slate-400 hover:text-emerald-400 rounded-lg text-[10px] font-bold transition-all flex items-center gap-1";
+
+            const buttonText = milestone.is_completed
+                ? '<i class="fa-solid fa-check"></i> Completed! +25 XP'
+                : '<i class="fa-solid fa-circle-check"></i> Mark Complete';
+
+            node.innerHTML = `
+                <!-- Timeline Badge -->
+                <div class="w-16 h-16 rounded-2xl bg-slate-900 border border-slate-800 flex flex-col items-center justify-center flex-shrink-0 z-10 shadow-lg text-center md:sticky md:top-24">
+                    <span class="text-[9px] font-bold text-slate-500 uppercase">Phase</span>
+                    <span class="text-lg font-black text-white">${idx + 1}</span>
+                </div>
+                
+                <!-- Main Phase Card -->
+                <div class="flex-grow glass border border-slate-850 hover:border-slate-700/80 rounded-2xl p-6 shadow-lg bg-gradient-to-tr from-slate-900/60 to-slate-950 transition-all duration-200 w-full">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-850 pb-3 mb-4">
+                        <h4 class="text-sm font-bold text-white">${milestone.title}</h4>
+                        <span class="text-[10px] text-violet-400 font-bold bg-violet-500/10 border border-violet-500/20 px-2 py-0.5 rounded-md flex items-center gap-1">
+                            <i class="fa-solid fa-clock text-[8px]"></i> ${milestone.duration}
+                        </span>
+                    </div>
+                    
+                    <p class="text-xs text-slate-400 leading-relaxed mb-4">${milestone.description}</p>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
+                        <!-- Skills Focus -->
+                        <div>
+                            <span class="block text-[9px] font-bold text-slate-500 uppercase tracking-wider mb-2">Target Skills</span>
+                            <p class="text-[11px] text-slate-355 leading-relaxed bg-slate-950/40 p-2.5 rounded-lg border border-slate-900">${milestone.skills}</p>
+                        </div>
+                        
+                        <!-- Recommended Resources -->
+                        <div>
+                            <span class="block text-[9px] font-bold text-slate-500 uppercase tracking-wider mb-2">Suggested Resources</span>
+                            <ul class="space-y-1.5 bg-slate-950/40 p-2.5 rounded-lg border border-slate-900">
+                                ${resourceListHtml || '<span class="text-slate-500 text-[10px]">No resources listed</span>'}
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Complete Phase action button -->
+                    <div class="mt-5 border-t border-slate-850 pt-4 flex justify-between items-center">
+                        <span class="text-[10px] text-slate-500">Earn +25 XP upon completion</span>
+                        <button onclick="togglePhaseComplete(this, ${milestone.id})" class="${buttonClass}">
+                            ${buttonText}
+                        </button>
+                    </div>
+                </div>
+            `;
+            list.appendChild(node);
+        });
+
+        document.getElementById('roadmap-empty').classList.add('hidden');
+        document.getElementById('roadmap-flow-container').classList.remove('hidden');
+    }
+
+    function togglePhaseComplete(btn, milestoneId) {
+        btn.disabled = true;
+        
+        fetch(`/roadmaps/milestone/${milestoneId}/toggle/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': '{{ csrf_token }}'
+            }
+        })
+        .then(res => res.json())
+        .then(data => {
+            btn.disabled = false;
+            if (data.success) {
+                // Update local memory
+                const roadmap = userRoadmaps.find(r => r.id === activeRoadmapId);
+                if (roadmap) {
+                    const milestone = roadmap.milestones.find(m => m.id === milestoneId);
+                    if (milestone) {
+                        milestone.is_completed = data.is_completed;
+                    }
+                }
+                
+                if (data.is_completed) {
+                    btn.className = "px-3.5 py-1.5 bg-emerald-600 border border-emerald-500 text-white rounded-lg text-[10px] font-bold transition-all flex items-center gap-1";
+                    btn.innerHTML = '<i class="fa-solid fa-check"></i> Completed! +25 XP';
+                    alert(`Phase completed! You earned +25 XP points!`);
+                } else {
+                    btn.className = "px-3.5 py-1.5 bg-slate-900 hover:bg-emerald-600/20 border border-slate-800 hover:border-emerald-500 text-slate-400 hover:text-emerald-400 rounded-lg text-[10px] font-bold transition-all flex items-center gap-1";
+                    btn.innerHTML = '<i class="fa-solid fa-circle-check"></i> Mark Complete';
+                    alert(`Phase marked incomplete.`);
+                }
+            } else {
+                alert('Failed to update phase completion status: ' + data.error);
+            }
+        })
+        .catch(err => {
+            console.error(err);
+            btn.disabled = false;
+            alert('Connection error occurred.');
+        });
+    }
+</script>
+{% endblock %}

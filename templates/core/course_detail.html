@@ -1,0 +1,235 @@
+{% extends 'core/base.html' %}
+
+{% block title %}{{ course.title }} - Syllabus Details{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <!-- Breadcrumb -->
+    <div class="flex items-center space-x-2 text-xs text-slate-400 mb-6">
+        <a href="{% url 'home' %}" class="hover:text-white transition-colors">Courses</a>
+        <i class="fa-solid fa-chevron-right text-[8px]"></i>
+        <span class="text-slate-200">{{ course.title }}</span>
+    </div>
+
+    <!-- Layout Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        
+        <!-- Left: Course Main content (8 cols) -->
+        <div class="lg:col-span-8 space-y-8">
+            
+            <!-- Hero Card -->
+            <div class="glass border border-slate-800 rounded-2xl p-6 sm:p-8 relative overflow-hidden shadow-2xl">
+                <div class="absolute top-0 right-0 -translate-y-12 translate-x-12 w-60 h-60 bg-brand-500/10 rounded-full blur-2xl -z-10"></div>
+                
+                <div class="flex flex-col sm:flex-row gap-6">
+                    <!-- Thumbnail -->
+                    <div class="flex flex-col items-center">
+                        <div class="w-full sm:w-48 h-32 rounded-xl overflow-hidden bg-slate-800 flex-shrink-0 border border-slate-700 relative">
+                            {% if course.thumbnail %}
+                                <img src="{{ course.thumbnail.url }}" alt="{{ course.title }}" class="w-full h-full object-cover">
+                            {% else %}
+                                <div class="w-full h-full bg-gradient-to-tr from-brand-900 to-indigo-900 flex items-center justify-center text-slate-400 font-extrabold text-2xl">
+                                    AI
+                                </div>
+                            {% endif %}
+                        </div>
+                        {% if course.instructor == user or course.instructor.username == 'ai_tutor' %}
+                            <form method="POST" action="{% url 'edit_course' course.id %}" enctype="multipart/form-data" class="mt-2 w-full sm:w-48">
+                                {% csrf_token %}
+                                <input type="hidden" name="title" value="{{ course.title }}">
+                                <input type="hidden" name="description" value="{{ course.description }}">
+                                <input type="hidden" name="category" value="{{ course.category }}">
+                                <input type="hidden" name="difficulty_level" value="{{ course.difficulty_level }}">
+                                <input type="hidden" name="duration" value="{{ course.duration }}">
+                                <input type="hidden" name="price" value="{{ course.price }}">
+                                
+                                <label for="inline-thumbnail" class="cursor-pointer text-[10px] font-extrabold text-brand-400 hover:text-brand-300 transition-colors flex items-center justify-center space-x-1 py-1.5 px-2 bg-slate-900/60 border border-slate-850 hover:border-slate-700 rounded-lg w-full text-center">
+                                    <i class="fa-solid fa-camera"></i>
+                                    <span>Upload Thumbnail</span>
+                                </label>
+                                <input type="file" id="inline-thumbnail" name="thumbnail" accept="image/*" class="hidden" onchange="this.form.submit()">
+                            </form>
+                        {% endif %}
+                    </div>
+
+                    <!-- Details -->
+                    <div class="flex-grow">
+                        <span class="text-[10px] bg-brand-950 text-brand-400 border border-brand-900/50 px-2 py-0.5 rounded font-bold uppercase tracking-wider">
+                            {{ course.category }}
+                        </span>
+                        <h1 class="text-2xl sm:text-3xl font-extrabold text-white mt-2 leading-tight">
+                            {{ course.title }}
+                        </h1>
+                        <div class="flex flex-wrap items-center gap-4 mt-4 text-xs text-slate-300">
+                            <div>
+                                <i class="fa-solid fa-user-tie text-brand-500 mr-1.5"></i> Instructor: <span class="text-white font-semibold">{{ course.instructor.username }}</span>
+                            </div>
+                            <div>
+                                <i class="fa-solid fa-clock text-brand-500 mr-1.5"></i> {{ course.duration }} Hours
+                            </div>
+                            <div>
+                                <i class="fa-solid fa-graduation-cap text-brand-500 mr-1.5"></i> Level: <span class="capitalize text-white font-semibold">{{ course.difficulty_level }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Description -->
+            <div class="glass border border-slate-800 rounded-2xl p-6 sm:p-8 shadow-xl">
+                <h3 class="text-xl font-bold text-white mb-4">Course Description</h3>
+                <script type="text/plain" id="raw-course-description">{{ course.description }}</script>
+                <div id="course-description-rendered" class="text-slate-350 text-sm leading-relaxed space-y-4 prose prose-invert">
+                </div>
+            </div>
+
+            <!-- Syllabus Modules -->
+            <div class="glass border border-slate-800 rounded-2xl p-6 sm:p-8 shadow-xl">
+                <h3 class="text-xl font-bold text-white mb-6">Course Syllabus</h3>
+                
+                <div class="space-y-4">
+                    {% for l in lessons %}
+                    <div class="flex items-start space-x-4 p-4 bg-slate-900/40 rounded-xl border border-slate-850 hover:border-slate-800 transition-colors">
+                        <div class="w-8 h-8 rounded-lg bg-slate-800 flex items-center justify-center text-slate-400 font-bold text-sm flex-shrink-0">
+                            {{ l.order }}
+                        </div>
+                        <div class="flex-grow">
+                            <h4 class="text-sm font-bold text-white">{{ l.title }}</h4>
+                            <div class="lesson-snippet text-slate-400 text-xs mt-1 max-w-2xl line-clamp-2 leading-relaxed" data-raw-content="{{ l.content }}">
+                                {{ l.content }}
+                            </div>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="text-center py-10 text-slate-500">
+                        <i class="fa-solid fa-book-open text-3xl mb-3 text-slate-700"></i>
+                        <p class="text-sm">No lessons published for this syllabus yet.</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Right: Action Console Sidebar (4 cols) -->
+        <div class="lg:col-span-4 space-y-6">
+            
+            <div class="glass border border-slate-850 rounded-2xl p-6 shadow-xl relative overflow-hidden bg-gradient-to-br from-slate-900 via-slate-900 to-brand-950/10">
+                <div class="absolute right-0 top-0 translate-x-1/3 -translate-y-1/3 w-32 h-32 bg-indigo-500/10 rounded-full blur-2xl"></div>
+
+                <div class="text-center mb-6">
+                    <span class="text-slate-400 text-xs font-semibold uppercase tracking-wider block">Course Enrollment</span>
+                    <span class="text-3xl font-extrabold text-white mt-1 block">Free</span>
+                </div>
+
+                <div class="space-y-4">
+                    {% if user.is_authenticated %}
+                        {% if is_enrolled %}
+                            <div class="bg-slate-950/50 p-4 rounded-xl border border-slate-800/80 mb-4">
+                                <div class="flex justify-between items-center text-xs mb-2">
+                                    <span class="text-slate-400">Your Learning Progress</span>
+                                    <span class="text-brand-400 font-bold">{{ progress }}%</span>
+                                </div>
+                                <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden">
+                                    <div class="bg-gradient-to-r from-brand-600 to-indigo-500 h-full rounded-full" style="width: {{ progress }}%"></div>
+                                </div>
+                            </div>
+                            <a href="{% url 'learn_course_index' course.id %}" class="w-full text-center block py-3 bg-brand-600 hover:bg-brand-500 text-white font-bold rounded-xl transition-all shadow-lg shadow-brand-500/20 hover:scale-102 flex items-center justify-center space-x-2">
+                                <i class="fa-solid fa-graduation-cap"></i>
+                                <span>Resume Learning Room</span>
+                            </a>
+                            {% if course.instructor.username == 'ai_tutor' %}
+                                <a href="{% url 'edit_course' course.id %}" class="w-full text-center block py-3 bg-slate-800 hover:bg-slate-750 text-slate-300 border border-slate-700 font-bold rounded-xl transition-all mt-3 flex items-center justify-center space-x-2">
+                                    <i class="fa-solid fa-pen-to-square text-xs"></i>
+                                    <span>Edit Course Details & Thumbnail</span>
+                                </a>
+                            {% endif %}
+                        {% elif course.instructor == user %}
+                            <div class="bg-slate-950/60 p-4 rounded-xl border border-slate-850 mb-4 text-center">
+                                <span class="text-xs font-bold text-amber-500 uppercase tracking-wider block"><i class="fa-solid fa-user-shield mr-1"></i> Course Author</span>
+                                <span class="text-[11px] text-slate-400 mt-1 block">You created this course. Use the shortcuts to modify.</span>
+                            </div>
+                            <a href="{% url 'edit_course' course.id %}" class="w-full text-center block py-3 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-bold rounded-xl transition-all mb-3 flex items-center justify-center space-x-2">
+                                <i class="fa-solid fa-pen-to-square text-xs"></i>
+                                <span>Edit Course Details & Thumbnail</span>
+                            </a>
+                            <a href="{% url 'add_lesson' course.id %}" class="w-full text-center block py-3 bg-brand-600 hover:bg-brand-500 text-white font-bold rounded-xl transition-all mb-3 flex items-center justify-center space-x-2">
+                                <i class="fa-solid fa-plus text-xs"></i>
+                                <span>Add Lesson Syllabus</span>
+                            </a>
+                            <a href="{% url 'create_ai_quiz' course.id %}" class="w-full text-center block py-3 bg-indigo-950 text-indigo-400 hover:bg-indigo-900 border border-indigo-800 rounded-xl font-bold transition-all flex items-center justify-center space-x-2">
+                                <i class="fa-solid fa-brain"></i>
+                                <span>Generate AI Quiz</span>
+                            </a>
+                        {% else %}
+                            <a href="{% url 'enroll_course' course.id %}" class="w-full text-center block py-3 bg-brand-600 hover:bg-brand-500 text-white font-bold rounded-xl transition-all shadow-lg shadow-brand-500/20 hover:scale-102 flex items-center justify-center space-x-2">
+                                <i class="fa-solid fa-plus-circle"></i>
+                                <span>Enroll in Course</span>
+                            </a>
+                        {% endif %}
+                    {% else %}
+                        <a href="{% url 'register' %}" class="w-full text-center block py-3 bg-brand-600 hover:bg-brand-500 text-white font-bold rounded-xl transition-all shadow-lg shadow-brand-500/20 hover:scale-102 flex items-center justify-center space-x-2">
+                            <i class="fa-solid fa-user-plus"></i>
+                            <span>Register & Enroll</span>
+                        </a>
+                    {% endif %}
+                </div>
+
+                <div class="mt-6 border-t border-slate-800/80 pt-6 space-y-4 text-xs text-slate-400">
+                    <div class="flex items-center justify-between">
+                        <span class="flex items-center"><i class="fa-solid fa-circle-play text-brand-500 mr-2"></i> Course Lectures</span>
+                        <span class="text-white font-semibold">{{ lessons.count }} Modules</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span class="flex items-center"><i class="fa-solid fa-brain text-brand-500 mr-2"></i> AI Quiz Sets</span>
+                        <span class="text-white font-semibold">{{ course.quizzes.count }} Quizzes</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span class="flex items-center"><i class="fa-solid fa-trophy text-brand-500 mr-2"></i> XP Rewards</span>
+                        <span class="text-white font-semibold">10 XP / Lesson</span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function safeMarked(text) {
+        if (typeof marked !== 'undefined') {
+            if (typeof marked.parse === 'function') {
+                return marked.parse(text);
+            } else if (typeof marked === 'function') {
+                return marked(text);
+            }
+        }
+        let div = document.createElement('div');
+        div.innerText = text;
+        let formatted = div.innerHTML;
+        formatted = formatted.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+        formatted = formatted.replace(/\*(.*?)\*/g, '<em>$1</em>');
+        formatted = formatted.replace(/`([^`]+)`/g, '<code class="bg-slate-800 px-1 py-0.5 rounded text-rose-400 font-mono text-xs">$1</code>');
+        formatted = formatted.replace(/\n/g, '<br>');
+        return formatted;
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        // Parse course description
+        const rawDesc = document.getElementById('raw-course-description');
+        const descRendered = document.getElementById('course-description-rendered');
+        if (rawDesc && descRendered) {
+            descRendered.innerHTML = safeMarked(rawDesc.textContent.trim());
+        }
+
+        // Parse syllabus lessons content snippets
+        document.querySelectorAll('.lesson-snippet').forEach(el => {
+            const rawText = el.getAttribute('data-raw-content') || el.textContent;
+            el.innerHTML = safeMarked(rawText.trim());
+        });
+    });
+</script>
+{% endblock %}

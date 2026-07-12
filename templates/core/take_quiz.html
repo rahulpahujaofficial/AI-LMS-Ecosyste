@@ -1,0 +1,74 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Quiz: {{ quiz.title }}{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto px-4 py-12">
+    <!-- Header -->
+    <div class="mb-8 border-b border-slate-800 pb-4">
+        <span class="text-xs text-brand-500 font-bold uppercase tracking-wider">{{ course.title }}</span>
+        <h1 class="text-3xl font-extrabold text-white mt-1">{{ quiz.title }}</h1>
+        <p class="text-slate-400 text-sm mt-1">Select the correct answer for each multiple-choice question. Submit to obtain XP.</p>
+    </div>
+
+    <!-- Questions Form -->
+    <form method="POST" action="{% url 'take_quiz' course.id quiz.id %}" class="space-y-8">
+        {% csrf_token %}
+        
+        {% for q in questions %}
+        <div class="glass border border-slate-800 rounded-2xl p-6 shadow-lg space-y-4">
+            <div class="flex items-start space-x-3">
+                <span class="w-6 h-6 rounded bg-brand-900/40 text-brand-400 border border-brand-850 flex items-center justify-center font-bold text-xs flex-shrink-0 mt-0.5">
+                    {{ forloop.counter }}
+                </span>
+                <h4 class="text-sm font-bold text-white leading-relaxed">{{ q.question_text }}</h4>
+            </div>
+
+            <!-- Options List -->
+            <div class="grid grid-cols-1 gap-3 pt-2">
+                
+                <!-- Option A -->
+                <label class="flex items-center space-x-3 p-3 bg-slate-900/40 hover:bg-slate-900 border border-slate-850 hover:border-slate-700 rounded-xl cursor-pointer transition-all text-xs text-slate-350">
+                    <input type="radio" name="q_{{ q.id }}" value="A" required
+                           class="w-4 h-4 text-brand-600 bg-slate-900 border-slate-700 focus:ring-brand-500 focus:ring-offset-slate-900">
+                    <span><strong class="text-white mr-1">A.</strong> {{ q.option_a }}</span>
+                </label>
+
+                <!-- Option B -->
+                <label class="flex items-center space-x-3 p-3 bg-slate-900/40 hover:bg-slate-900 border border-slate-850 hover:border-slate-700 rounded-xl cursor-pointer transition-all text-xs text-slate-350">
+                    <input type="radio" name="q_{{ q.id }}" value="B" required
+                           class="w-4 h-4 text-brand-600 bg-slate-900 border-slate-700 focus:ring-brand-500 focus:ring-offset-slate-900">
+                    <span><strong class="text-white mr-1">B.</strong> {{ q.option_b }}</span>
+                </label>
+
+                <!-- Option C -->
+                <label class="flex items-center space-x-3 p-3 bg-slate-900/40 hover:bg-slate-900 border border-slate-850 hover:border-slate-700 rounded-xl cursor-pointer transition-all text-xs text-slate-350">
+                    <input type="radio" name="q_{{ q.id }}" value="C" required
+                           class="w-4 h-4 text-brand-600 bg-slate-900 border-slate-700 focus:ring-brand-500 focus:ring-offset-slate-900">
+                    <span><strong class="text-white mr-1">C.</strong> {{ q.option_c }}</span>
+                </label>
+
+                <!-- Option D -->
+                <label class="flex items-center space-x-3 p-3 bg-slate-900/40 hover:bg-slate-900 border border-slate-850 hover:border-slate-700 rounded-xl cursor-pointer transition-all text-xs text-slate-350">
+                    <input type="radio" name="q_{{ q.id }}" value="D" required
+                           class="w-4 h-4 text-brand-600 bg-slate-900 border-slate-700 focus:ring-brand-500 focus:ring-offset-slate-900">
+                    <span><strong class="text-white mr-1">D.</strong> {{ q.option_d }}</span>
+                </label>
+
+            </div>
+        </div>
+        {% endfor %}
+
+        <!-- Form Submit Console -->
+        <div class="flex items-center justify-between pt-4 border-t border-slate-800">
+            <a href="{% url 'learn_course_index' course.id %}" class="px-5 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white rounded-xl transition-colors text-sm font-semibold border border-slate-750">
+                Cancel
+            </a>
+            <button type="submit" class="px-6 py-2.5 bg-brand-600 hover:bg-brand-500 text-white font-bold rounded-xl transition-all shadow-lg shadow-brand-600/30 hover:scale-102 text-sm flex items-center space-x-2">
+                <span>Submit Answers</span>
+                <i class="fa-solid fa-arrow-right"></i>
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}

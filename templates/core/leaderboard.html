@@ -1,0 +1,330 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Leaderboard Rankings - AI-LMS Platform{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <!-- Header -->
+    <div class="mb-10 text-center">
+        <div class="w-14 h-14 bg-gradient-to-tr from-amber-500 to-yellow-400 rounded-2xl flex items-center justify-center shadow-lg shadow-amber-500/25 mx-auto mb-4 hover:scale-105 transition-all">
+            <i class="fa-solid fa-trophy text-slate-900 text-2xl"></i>
+        </div>
+        <h1 class="text-3xl font-extrabold text-white tracking-tight">Academic Leaderboard</h1>
+        <p class="text-slate-400 text-sm mt-2 max-w-xl mx-auto">Track global student progress, earn XP, maintain streaks, and rise through the ranks.</p>
+    </div>
+
+    <!-- Analytics Dashboard Cards -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+        <!-- Metric 1: Total Scholars -->
+        <div class="glass p-5 rounded-2xl border border-slate-800 relative overflow-hidden flex items-center space-x-4">
+            <div class="w-10 h-10 rounded-xl bg-brand-500/10 text-brand-400 flex items-center justify-center text-lg border border-brand-500/20 flex-shrink-0">
+                <i class="fa-solid fa-user-graduate"></i>
+            </div>
+            <div>
+                <span class="block text-[10px] text-slate-400 uppercase font-bold tracking-wider">Total Learners</span>
+                <span class="text-xl font-bold text-white">{{ total_learners }}</span>
+            </div>
+        </div>
+
+        <!-- Metric 2: Total XP -->
+        <div class="glass p-5 rounded-2xl border border-slate-800 relative overflow-hidden flex items-center space-x-4">
+            <div class="w-10 h-10 rounded-xl bg-purple-500/10 text-purple-400 flex items-center justify-center text-lg border border-purple-500/20 flex-shrink-0">
+                <i class="fa-solid fa-bolt"></i>
+            </div>
+            <div>
+                <span class="block text-[10px] text-slate-400 uppercase font-bold tracking-wider">Total XP Earned</span>
+                <span class="text-xl font-bold text-white">{{ total_xp }}</span>
+            </div>
+        </div>
+
+        <!-- Metric 3: Certificates -->
+        <div class="glass p-5 rounded-2xl border border-slate-800 relative overflow-hidden flex items-center space-x-4">
+            <div class="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center text-lg border border-emerald-500/20 flex-shrink-0">
+                <i class="fa-solid fa-award"></i>
+            </div>
+            <div>
+                <span class="block text-[10px] text-slate-400 uppercase font-bold tracking-wider">Certificates Issued</span>
+                <span class="text-xl font-bold text-white">{{ total_certs }}</span>
+            </div>
+        </div>
+
+        <!-- Metric 4: Max Streak -->
+        <div class="glass p-5 rounded-2xl border border-slate-800 relative overflow-hidden flex items-center space-x-4">
+            <div class="w-10 h-10 rounded-xl bg-orange-500/10 text-orange-400 flex items-center justify-center text-lg border border-orange-500/20 flex-shrink-0">
+                <i class="fa-solid fa-fire animate-pulse"></i>
+            </div>
+            <div>
+                <span class="block text-[10px] text-slate-400 uppercase font-bold tracking-wider">Peak Streak</span>
+                <span class="text-xl font-bold text-white">{{ max_streak }} Days</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Layout Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        
+        <!-- Left: Leaderboard Column (2/3) -->
+        <div class="lg:col-span-2 space-y-6">
+            <!-- Filter Tabs -->
+            <div class="flex items-center justify-between bg-slate-950/45 p-1.5 border border-slate-850 rounded-2xl max-w-md">
+                <a href="?sort=xp" 
+                   class="flex-1 text-center py-2 rounded-xl text-xs font-semibold transition-all {% if sort_by == 'xp' %}bg-brand-600 text-white shadow-lg shadow-brand-600/20{% else %}text-slate-400 hover:text-white{% endif %}">
+                    <i class="fa-solid fa-star mr-1"></i> Top XP
+                </a>
+                <a href="?sort=streak" 
+                   class="flex-1 text-center py-2 rounded-xl text-xs font-semibold transition-all {% if sort_by == 'streak' %}bg-brand-600 text-white shadow-lg shadow-brand-600/20{% else %}text-slate-400 hover:text-white{% endif %}">
+                    <i class="fa-solid fa-fire mr-1"></i> Streak Kings
+                </a>
+                <a href="?sort=certs" 
+                   class="flex-1 text-center py-2 rounded-xl text-xs font-semibold transition-all {% if sort_by == 'certs' %}bg-brand-600 text-white shadow-lg shadow-brand-600/20{% else %}text-slate-400 hover:text-white{% endif %}">
+                    <i class="fa-solid fa-medal mr-1"></i> Certified
+                </a>
+            </div>
+
+            <!-- Rankings Card -->
+            <div class="glass border border-slate-800 rounded-2xl overflow-hidden shadow-2xl">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-950/70 border-b border-slate-850 text-slate-400 text-xs uppercase font-bold tracking-wider">
+                                <th class="py-4 px-6 text-center w-20">Rank</th>
+                                <th class="py-4 px-6">Learner</th>
+                                <th class="py-4 px-6 text-center">Streak</th>
+                                <th class="py-4 px-6 text-right pr-8">
+                                    {% if sort_by == 'streak' %}Active Streak{% elif sort_by == 'certs' %}Certificates{% else %}Total XP{% endif %}
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-850 text-xs">
+                            {% for item in leaderboard %}
+                            <tr class="hover:bg-slate-900/30 transition-colors {% if item.profile.user == user %}bg-brand-950/15 border-l-2 border-l-brand-500{% endif %}">
+                                
+                                <!-- Rank -->
+                                <td class="py-4 px-6 text-center font-bold text-sm">
+                                    {% if item.rank == 1 %}
+                                        <span class="text-2xl" title="1st Place">🥇</span>
+                                    {% elif item.rank == 2 %}
+                                        <span class="text-2xl" title="2nd Place">🥈</span>
+                                    {% elif item.rank == 3 %}
+                                        <span class="text-2xl" title="3rd Place">🥉</span>
+                                    {% else %}
+                                        <span class="text-slate-400 font-semibold">#{{ item.rank }}</span>
+                                    {% endif %}
+                                </td>
+
+                                <!-- Learner details -->
+                                <td class="py-4 px-6">
+                                    <div class="flex items-center space-x-3">
+                                        <div class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center font-bold text-white uppercase border border-slate-700">
+                                            {{ item.profile.user.username|slice:":1" }}
+                                        </div>
+                                        <div>
+                                            <span class="block text-slate-100 font-bold hover:text-brand-400 transition-colors">
+                                                {{ item.profile.user.username }}
+                                                {% if item.profile.user == user %}
+                                                    <span class="text-[9px] bg-brand-600 text-white px-1.5 py-0.5 rounded ml-1 font-bold">YOU</span>
+                                                {% endif %}
+                                            </span>
+                                            
+                                            <!-- Badges -->
+                                            <div class="flex flex-wrap gap-1 mt-1">
+                                                {% for badge in item.badges %}
+                                                    <span class="text-[9px] px-1.5 py-0.5 rounded font-bold uppercase border bg-slate-950 border-slate-800 flex items-center space-x-1" title="{{ badge.name }}">
+                                                        <span>{{ badge.icon }}</span>
+                                                        <span class="text-[8px] text-slate-400">{{ badge.name }}</span>
+                                                    </span>
+                                                {% endfor %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </td>
+
+                                <!-- Streak -->
+                                <td class="py-4 px-6 text-center">
+                                    <span class="inline-flex items-center space-x-1 font-semibold text-orange-400">
+                                        <i class="fa-solid fa-fire text-xs animate-pulse"></i>
+                                        <span>{{ item.profile.streak }}</span>
+                                    </span>
+                                </td>
+
+                                <!-- Sorted Metric Value -->
+                                <td class="py-4 px-6 text-right pr-8 font-bold text-brand-400">
+                                    {% if sort_by == 'streak' %}
+                                        <span class="text-orange-400">{{ item.profile.streak }} Days</span>
+                                    {% elif sort_by == 'certs' %}
+                                        <span class="text-emerald-400">{{ item.profile.certificates_count }} Certs</span>
+                                    {% else %}
+                                        <span>{{ item.profile.xp_points }} XP</span>
+                                    {% endif %}
+                                </td>
+
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="4" class="py-8 text-center text-slate-500">No records found.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right: Sidebar Panel (1/3) -->
+        <div class="space-y-6">
+            
+            <!-- User Rank Card -->
+            {% if user.is_authenticated and user_rank %}
+            <div class="glass p-6 rounded-2xl border border-slate-800 shadow-xl bg-gradient-to-tr from-brand-950/25 via-slate-900 to-indigo-950/15 relative overflow-hidden">
+                <div class="absolute -right-10 -bottom-10 w-24 h-24 bg-brand-500/10 rounded-full blur-2xl"></div>
+                <h3 class="text-xs font-bold text-brand-400 uppercase tracking-widest mb-3 flex items-center justify-between">
+                    <span>Your Standings</span>
+                    <i class="fa-solid fa-shield text-xs"></i>
+                </h3>
+                <div class="flex items-center space-x-4 mb-4">
+                    <div class="w-12 h-12 rounded-xl bg-brand-600/10 border border-brand-500/20 flex items-center justify-center text-xl text-brand-400 font-black">
+                        #{{ user_rank }}
+                    </div>
+                    <div>
+                        <span class="block text-white font-bold text-sm">{{ user.username }}</span>
+                        <span class="block text-[10px] text-slate-400">Ranked #{{ user_rank }} globally</span>
+                    </div>
+                </div>
+                
+                {% if next_user %}
+                <div class="mt-4 p-3 bg-slate-950/50 rounded-xl border border-slate-850 text-[11px] text-slate-300 leading-relaxed">
+                    <span class="block font-bold text-brand-400 mb-0.5">🚀 Next Target: {{ next_user }}</span>
+                    You are only <strong class="text-white">{{ xp_needed_for_next }} XP</strong> away from climbing to the next spot. Complete a lesson or pass an AI Quiz to leapfrog!
+                </div>
+                {% else %}
+                <div class="mt-4 p-3 bg-slate-950/50 rounded-xl border border-slate-850 text-[11px] text-emerald-400 font-semibold text-center">
+                    👑 You are currently in the lead! Defend your spot!
+                </div>
+                {% endif %}
+            </div>
+            {% endif %}
+
+            <!-- Analytics Visualizer -->
+            <div class="glass p-6 rounded-2xl border border-slate-800 shadow-xl space-y-6">
+                <h3 class="text-xs font-bold text-white uppercase tracking-widest border-b border-slate-850 pb-3 flex items-center space-x-2">
+                    <i class="fa-solid fa-chart-simple text-brand-500"></i>
+                    <span>Leaderboard Analytics</span>
+                </h3>
+
+                <!-- Doughnut Chart: Badge Distribution -->
+                <div class="space-y-3">
+                    <span class="block text-[10px] text-slate-400 font-bold uppercase">Scholars Distribution</span>
+                    <div class="h-40 relative flex items-center justify-center">
+                        <canvas id="badgeDistributionChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Bar Chart: Top 5 Scholar Comparison -->
+                <div class="space-y-3 pt-4 border-t border-slate-850">
+                    <span class="block text-[10px] text-slate-400 font-bold uppercase">Top 5 Scholar XP Comparison</span>
+                    <div class="h-44 relative">
+                        <canvas id="topScholarsChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // Doughnut Chart Setup
+        const distData = JSON.parse('{{ level_dist|safe }}');
+        const distCtx = document.getElementById('badgeDistributionChart').getContext('2d');
+        new Chart(distCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Novices (<200 XP)', 'Seekers (200-500 XP)', 'Grandmasters (>500 XP)'],
+                datasets: [{
+                    data: distData,
+                    backgroundColor: ['rgba(148, 163, 184, 0.65)', 'rgba(79, 98, 255, 0.75)', 'rgba(139, 92, 246, 0.8)'],
+                    borderColor: ['#0f111a', '#0f111a', '#0f111a'],
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            color: '#94a3b8',
+                            boxWidth: 10,
+                            font: {
+                                size: 8,
+                                family: 'Outfit'
+                            }
+                        }
+                    }
+                },
+                cutout: '60%'
+            }
+        });
+
+        // Bar Chart Setup
+        const topNames = JSON.parse('{{ top_5_names_json|safe }}');
+        const topXps = JSON.parse('{{ top_5_xps_json|safe }}');
+        const topCtx = document.getElementById('topScholarsChart').getContext('2d');
+        new Chart(topCtx, {
+            type: 'bar',
+            data: {
+                labels: topNames,
+                datasets: [{
+                    label: 'XP Points',
+                    data: topXps,
+                    backgroundColor: 'rgba(79, 98, 255, 0.65)',
+                    hoverBackgroundColor: 'rgba(79, 98, 255, 0.85)',
+                    borderColor: 'rgba(79, 98, 255, 0.9)',
+                    borderWidth: 1.5,
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: {
+                            display: false
+                        },
+                        ticks: {
+                            color: '#94a3b8',
+                            font: {
+                                size: 8,
+                                family: 'Outfit'
+                            }
+                        }
+                    },
+                    y: {
+                        grid: {
+                            color: 'rgba(79, 98, 255, 0.05)'
+                        },
+                        ticks: {
+                            color: '#94a3b8',
+                            font: {
+                                size: 8,
+                                family: 'Outfit'
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    });
+</script>
+{% endblock %}

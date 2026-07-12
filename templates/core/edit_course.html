@@ -1,0 +1,109 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Edit Course - {{ course.title }}{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto px-4 py-12">
+    <!-- Header -->
+    <div class="mb-8">
+        <h1 class="text-3xl font-extrabold text-white">Edit Course Specifications</h1>
+        <p class="text-slate-400 text-sm mt-1">Modify your course details, pricing, difficulty, or update the course thumbnail.</p>
+    </div>
+
+    <!-- Edit Form Panel -->
+    <div class="glass border border-slate-800 rounded-2xl p-6 sm:p-8 shadow-xl transition-all duration-300">
+        <h2 class="text-lg font-bold text-white mb-6 flex items-center space-x-2">
+            <i class="fa-solid fa-pen-to-square text-brand-400 text-sm"></i>
+            <span>Course Metadata</span>
+        </h2>
+        <form method="POST" enctype="multipart/form-data" class="space-y-6">
+            {% csrf_token %}
+
+            <div>
+                <label for="title" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Course Title</label>
+                <input type="text" name="title" id="title" required value="{{ course.title }}"
+                       class="w-full bg-slate-900 border border-slate-850 focus:border-brand-500 focus:ring-1 focus:ring-brand-500 rounded-xl px-4 py-3 text-white placeholder-slate-600 outline-none text-sm transition-all"
+                       placeholder="e.g. Introduction to Generative AI with Django">
+            </div>
+
+            <div>
+                <label for="description" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Description</label>
+                <textarea name="description" id="description" rows="5" required
+                          class="w-full bg-slate-900 border border-slate-850 focus:border-brand-500 focus:ring-1 focus:ring-brand-500 rounded-xl px-4 py-3 text-white placeholder-slate-650 outline-none text-sm transition-all custom-scrollbar resize-none"
+                          placeholder="Provide a comprehensive course overview...">{{ course.description }}</textarea>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label for="category" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Category</label>
+                    <input type="text" name="category" id="category" required value="{{ course.category }}"
+                           class="w-full bg-slate-900 border border-slate-850 focus:border-brand-500 focus:ring-1 focus:ring-brand-500 rounded-xl px-4 py-3 text-white placeholder-slate-600 outline-none text-sm transition-all"
+                           placeholder="e.g. Artificial Intelligence, Web Dev">
+                </div>
+
+                <div>
+                    <label for="difficulty_level" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Difficulty Level</label>
+                    <div class="relative">
+                        <select name="difficulty_level" id="difficulty_level" required
+                                class="w-full bg-slate-900 border border-slate-850 focus:border-brand-500 focus:ring-1 focus:ring-brand-500 rounded-xl px-4 py-3 text-white outline-none text-sm transition-all appearance-none cursor-pointer">
+                            <option value="beginner" {% if course.difficulty_level == 'beginner' %}selected{% endif %}>Beginner</option>
+                            <option value="intermediate" {% if course.difficulty_level == 'intermediate' %}selected{% endif %}>Intermediate</option>
+                            <option value="advanced" {% if course.difficulty_level == 'advanced' %}selected{% endif %}>Advanced</option>
+                        </select>
+                        <div class="absolute inset-y-0 right-0 flex items-center pr-4 pointer-events-none text-slate-400">
+                            <i class="fa-solid fa-chevron-down text-xs"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label for="duration" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Duration (Hours)</label>
+                    <input type="number" name="duration" id="duration" required min="1" value="{{ course.duration }}"
+                           class="w-full bg-slate-900 border border-slate-850 focus:border-brand-500 focus:ring-1 focus:ring-brand-500 rounded-xl px-4 py-3 text-white outline-none text-sm transition-all">
+                </div>
+
+                <div>
+                    <label for="price" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Pricing (INR)</label>
+                    <input type="number" name="price" id="price" min="0" step="0.01" value="{{ course.price }}"
+                           class="w-full bg-slate-900 border border-slate-850 focus:border-brand-500 focus:ring-1 focus:ring-brand-500 rounded-xl px-4 py-3 text-white outline-none text-sm transition-all">
+                </div>
+            </div>
+
+            <!-- Thumbnail Upload -->
+            <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Course Thumbnail</label>
+                
+                <div class="flex flex-col sm:flex-row items-start sm:items-center space-y-4 sm:space-y-0 sm:space-x-6 p-4 rounded-xl bg-slate-950/40 border border-slate-850">
+                    <div class="w-24 h-24 rounded-lg bg-slate-900 border border-slate-800 overflow-hidden flex-shrink-0 relative">
+                        {% if course.thumbnail %}
+                            <img src="{{ course.thumbnail.url }}" alt="{{ course.title }}" class="w-full h-full object-cover">
+                        {% else %}
+                            <div class="w-full h-full bg-gradient-to-tr from-brand-900 to-indigo-900 flex items-center justify-center text-slate-500 text-xs">
+                                No Image
+                            </div>
+                        {% endif %}
+                    </div>
+                    <div class="flex-grow w-full">
+                        <span class="block text-slate-400 text-xs font-semibold mb-2">Upload a new image to replace the current thumbnail:</span>
+                        <input type="file" name="thumbnail" id="thumbnail" accept="image/*"
+                               class="w-full text-slate-400 outline-none text-xs file:mr-4 file:py-1.5 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-brand-600 file:text-white hover:file:bg-brand-500 file:cursor-pointer">
+                        <p class="text-[10px] text-slate-500 mt-2">Accepted formats: JPG, PNG, WEBP, GIF. Suggested ratio: 16:9.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action buttons -->
+            <div class="flex items-center justify-end space-x-4 pt-4 border-t border-slate-800">
+                <a href="{% url 'course_detail' course.id %}" class="px-5 py-2.5 bg-slate-850 hover:bg-slate-800 text-slate-400 hover:text-white rounded-xl transition-colors text-sm font-semibold border border-slate-800">
+                    Cancel
+                </a>
+                <button type="submit" class="px-6 py-2.5 bg-brand-600 hover:bg-brand-500 text-white font-bold rounded-xl transition-all shadow-lg shadow-brand-600/30 hover:scale-102 text-sm">
+                    Save Changes
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,245 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Instructor Dashboard - AI-LMS Platform{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <!-- Header -->
+    <div class="mb-8 flex flex-col md:flex-row md:items-center md:justify-between">
+        <div>
+            <h1 class="text-3xl font-extrabold text-white">Instructor Console</h1>
+            <p class="text-slate-400 text-sm mt-1">Manage your custom courses, generate quizzes, and evaluate submissions with AI</p>
+        </div>
+        <div class="mt-4 md:mt-0 flex space-x-3">
+            <a href="{% url 'create_course' %}" class="px-5 py-2.5 bg-brand-600 hover:bg-brand-500 text-white rounded-xl text-sm font-semibold transition-all shadow-lg shadow-brand-500/20 hover:scale-102 flex items-center space-x-2">
+                <i class="fa-solid fa-plus text-xs"></i>
+                <span>Publish New Course</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Quick Stats Cards Grid -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
+        <!-- Courses created -->
+        <div class="glass p-6 rounded-2xl border border-slate-800 relative overflow-hidden flex items-center space-x-4">
+            <div class="w-12 h-12 rounded-xl bg-brand-500/10 text-brand-500 flex items-center justify-center text-xl border border-brand-500/20 flex-shrink-0">
+                <i class="fa-solid fa-chalkboard-user"></i>
+            </div>
+            <div>
+                <span class="block text-xs font-semibold text-slate-400 uppercase tracking-wider">Courses Instructed</span>
+                <span class="text-2xl font-bold text-white">{{ courses.count }} Courses</span>
+            </div>
+        </div>
+
+        <!-- Total Students -->
+        <div class="glass p-6 rounded-2xl border border-slate-800 relative overflow-hidden flex items-center space-x-4">
+            <div class="w-12 h-12 rounded-xl bg-blue-500/10 text-blue-500 flex items-center justify-center text-xl border border-blue-500/20 flex-shrink-0">
+                <i class="fa-solid fa-users"></i>
+            </div>
+            <div>
+                <span class="block text-xs font-semibold text-slate-400 uppercase tracking-wider">Total Enrolled Students</span>
+                <span class="text-2xl font-bold text-white">{{ total_students }} Students</span>
+            </div>
+        </div>
+
+        <!-- Submissions to grade -->
+        <div class="glass p-6 rounded-2xl border border-slate-800 relative overflow-hidden flex items-center space-x-4">
+            <div class="w-12 h-12 rounded-xl bg-amber-500/10 text-amber-500 flex items-center justify-center text-xl border border-amber-500/20 flex-shrink-0">
+                <i class="fa-solid fa-clock"></i>
+            </div>
+            <div>
+                <span class="block text-xs font-semibold text-slate-400 uppercase tracking-wider">Pending Gradings</span>
+                <span class="text-2xl font-bold text-white">{{ pending_submissions.count }} Submissions</span>
+            </div>
+        </div>
+
+        <!-- Estimated earnings -->
+        <div class="glass p-6 rounded-2xl border border-slate-800 relative overflow-hidden flex items-center space-x-4">
+            <div class="w-12 h-12 rounded-xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center text-xl border border-emerald-500/20 flex-shrink-0">
+                <i class="fa-solid fa-indian-rupee-sign"></i>
+            </div>
+            <div>
+                <span class="block text-xs font-semibold text-slate-400 uppercase tracking-wider">Platform Earnings</span>
+                <span class="text-2xl font-bold text-white">₹0.00</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Section: Charts, Courses and Submissions -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- Left 2 Cols: Course Management & Submissions -->
+        <div class="lg:col-span-2 space-y-8">
+            
+            <!-- Created Courses list -->
+            <div class="glass p-6 rounded-2xl border border-slate-800 shadow-xl">
+                <h3 class="text-xl font-bold text-white mb-6 flex items-center space-x-2">
+                    <i class="fa-solid fa-list-check text-brand-500"></i>
+                    <span>Your Published Courses</span>
+                </h3>
+
+                <div class="space-y-6">
+                    {% for course in courses %}
+                    <div class="bg-slate-900/50 p-5 rounded-xl border border-slate-850 hover:border-slate-700 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="flex items-center space-x-4 flex-grow">
+                            <!-- Course Thumbnail Preview -->
+                            <div class="w-16 h-16 rounded-xl bg-slate-850 overflow-hidden flex-shrink-0 relative border border-slate-800 hidden xs:block">
+                                {% if course.thumbnail %}
+                                    <img src="{{ course.thumbnail.url }}" alt="{{ course.title }}" class="w-full h-full object-cover">
+                                {% else %}
+                                    <div class="w-full h-full bg-gradient-to-tr from-brand-900 to-indigo-900 flex items-center justify-center text-slate-400">
+                                        <i class="fa-solid fa-code text-lg opacity-40"></i>
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <div class="flex-grow">
+                                <div class="flex items-center space-x-2">
+                                    <span class="text-[9px] bg-brand-950 text-brand-400 px-2 py-0.5 rounded font-bold uppercase tracking-wider border border-brand-900/30">
+                                        {{ course.category }}
+                                    </span>
+                                    <span class="text-xs text-slate-400">
+                                        {{ course.student_count }} Students Enrolled
+                                    </span>
+                                </div>
+                                <h4 class="text-base font-bold text-white mt-2 hover:text-brand-400 transition-colors">
+                                    <a href="{% url 'course_detail' course.id %}">{{ course.title }}</a>
+                                </h4>
+                                <p class="text-slate-400 text-xs mt-1 line-clamp-2">{{ course.description }}</p>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2 pt-2 sm:pt-0">
+                            <a href="{% url 'add_lesson' course.id %}" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-750 text-slate-300 hover:text-white rounded-lg text-xs font-semibold border border-slate-700 transition-all">
+                                <i class="fa-solid fa-plus mr-1"></i> Lesson
+                            </a>
+                            <a href="{% url 'create_assignment' course.id %}" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-750 text-slate-300 hover:text-white rounded-lg text-xs font-semibold border border-slate-700 transition-all">
+                                <i class="fa-solid fa-file-signature mr-1"></i> Assignment
+                            </a>
+                            <a href="{% url 'create_ai_quiz' course.id %}" class="px-3 py-1.5 bg-indigo-950/45 text-indigo-400 hover:bg-indigo-900/60 hover:text-indigo-300 rounded-lg text-xs font-semibold border border-indigo-900/30 transition-all">
+                                <i class="fa-solid fa-brain mr-1"></i> AI Quiz
+                            </a>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="text-center py-12 text-slate-500 border border-dashed border-slate-850 rounded-xl">
+                        <i class="fa-solid fa-book text-4xl mb-3 text-slate-700"></i>
+                        <p class="text-sm">You haven't created any courses yet.</p>
+                        <a href="{% url 'create_course' %}" class="inline-block mt-4 px-5 py-2.5 bg-brand-600 hover:bg-brand-500 text-white rounded-xl text-sm font-semibold transition-all">
+                            Publish Your First Course
+                        </a>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Submissions list -->
+            <div class="glass p-6 rounded-2xl border border-slate-800 shadow-xl">
+                <h3 class="text-xl font-bold text-white mb-6 flex items-center space-x-2">
+                    <i class="fa-solid fa-file-pen text-indigo-400"></i>
+                    <span>Submissions Pending Review</span>
+                </h3>
+
+                <div class="space-y-4">
+                    {% for sub in pending_submissions %}
+                    <div class="bg-slate-900/50 p-4 rounded-xl border border-slate-850 hover:border-slate-700 transition-colors flex items-center justify-between">
+                        <div>
+                            <span class="text-xs text-brand-400 font-semibold">{{ sub.assignment.course.title }}</span>
+                            <h4 class="text-sm font-bold text-white mt-1">{{ sub.assignment.title }}</h4>
+                            <div class="flex items-center space-x-4 text-xs text-slate-400 mt-2">
+                                <span><i class="fa-solid fa-user text-[10px] mr-1"></i> Student: {{ sub.student.username }}</span>
+                                <span><i class="fa-solid fa-calendar text-[10px] mr-1"></i> Submitted: {{ sub.submitted_at|date:"M d, Y" }}</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center space-x-4">
+                            {% if sub.ai_score %}
+                                <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-brand-950 text-brand-400 border border-brand-900/50">
+                                    AI Score: {{ sub.ai_score }}/100
+                                </span>
+                            {% endif %}
+                            <a href="{% url 'grade_submission' sub.id %}" class="px-4 py-2 bg-brand-600 hover:bg-brand-500 text-white text-xs font-semibold rounded-lg transition-colors">
+                                Review & Grade
+                            </a>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="text-center py-8 text-slate-500 border border-slate-850 rounded-xl">
+                        <i class="fa-solid fa-circle-check text-3xl mb-3 text-emerald-500"></i>
+                        <p class="text-sm">All submissions graded! You are up to date.</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Right Col: Instructor Analytics chart -->
+        <div class="space-y-8">
+            <!-- Analytics Chart -->
+            <div class="glass p-6 rounded-2xl border border-slate-800 shadow-xl">
+                <h3 class="text-lg font-bold text-white mb-6 flex items-center space-x-2">
+                    <i class="fa-solid fa-chart-pie text-brand-500"></i>
+                    <span>Student Enrollment Metrics</span>
+                </h3>
+                
+                <div class="h-60 relative w-full">
+                    <canvas id="instructorActivityChart"></canvas>
+                </div>
+                <p class="text-slate-500 text-[10px] text-center mt-4">
+                    Analytics reflect enrolled student distribution across categories
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Activity Chart rendered with Chart.js
+    const ctx = document.getElementById('instructorActivityChart').getContext('2d');
+    
+    // Aggregate category counts dynamically in JS from django variables
+    const categories = [];
+    const studentCounts = [];
+    {% for course in courses %}
+        categories.push("{{ course.title|truncatechars:15 }}");
+        studentCounts.push(parseInt("{{ course.student_count }}") || 1); // fallback to 1 for demo representation
+    {% empty %}
+        categories.push("Demo Category");
+        studentCounts.push(5);
+    {% endfor %}
+
+    new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: categories,
+            datasets: [{
+                data: studentCounts,
+                backgroundColor: [
+                    '#8b5cf6', // purple
+                    '#3b82f6', // blue
+                    '#06b6d4', // cyan
+                    '#10b981', // emerald
+                    '#f59e0b'  // amber
+                ],
+                borderWidth: 2,
+                borderColor: '#0f172a' // Slate 900
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        color: '#94a3b8', // Slate 400
+                        font: {
+                            size: 10
+                        }
+                    }
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}

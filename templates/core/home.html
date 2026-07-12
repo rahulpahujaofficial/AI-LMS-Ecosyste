@@ -1,0 +1,678 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Welcome to AI-LMS - Next-Gen Education Ecosystem{% endblock %}
+
+{% block extra_head %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+    /* 3D Perspective and Tilts */
+    .perspective-1000 {
+        perspective: 1000px;
+    }
+    .tilt-card-3d {
+        transform: rotateX(8deg) rotateY(-12deg) rotateZ(2deg);
+        transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.6s;
+        transform-style: preserve-3d;
+    }
+    .tilt-card-3d:hover {
+        transform: rotateX(2deg) rotateY(-3deg) rotateZ(0deg) scale(1.03);
+        box-shadow: 0 30px 60px -15px rgba(79, 98, 255, 0.25);
+    }
+    .tilt-card-3d-reverse {
+        transform: rotateX(8deg) rotateY(12deg) rotateZ(-2deg);
+        transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.6s;
+        transform-style: preserve-3d;
+    }
+    .tilt-card-3d-reverse:hover {
+        transform: rotateX(2deg) rotateY(3deg) rotateZ(0deg) scale(1.03);
+        box-shadow: 0 30px 60px -15px rgba(79, 98, 255, 0.25);
+    }
+    
+    /* Glow Animations */
+    @keyframes pulse-glow {
+        0%, 100% { opacity: 0.15; transform: scale(1); }
+        50% { opacity: 0.35; transform: scale(1.2); }
+    }
+    .animate-pulse-glow {
+        animation: pulse-glow 6s ease-in-out infinite;
+    }
+
+    /* Floating Keyframes */
+    @keyframes float-y {
+        0%, 100% { transform: translateY(0px) rotate(0deg); }
+        50% { transform: translateY(-12px) rotate(1deg); }
+    }
+    @keyframes float-y-delayed {
+        0%, 100% { transform: translateY(0px) rotate(0deg); }
+        50% { transform: translateY(12px) rotate(-1deg); }
+    }
+    .animate-float {
+        animation: float-y 6s ease-in-out infinite;
+    }
+    .animate-float-delayed {
+        animation: float-y-delayed 8s ease-in-out infinite;
+    }
+    
+    /* Interactive Card Transitions */
+    .vibe-btn {
+        transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- 1. Hero Section -->
+<div id="hero-section" class="relative overflow-hidden bg-slate-950 py-24 sm:py-32">
+    <!-- Three.js Canvas for 3D Neon Twinkling Stars -->
+    <canvas id="hero-canvas" class="absolute inset-0 w-full h-full pointer-events-none z-0"></canvas>
+    <!-- Parallax Background Lights -->
+    <div class="absolute inset-y-0 right-1/2 -z-10 mr-16 w-[200%] origin-bottom-left skew-x-[-30deg] bg-slate-900 shadow-xl shadow-indigo-600/10 ring-1 ring-indigo-50/10 [mask-image:radial-gradient(ellipse_at_center,transparent_20%,black)]" aria-hidden="true"></div>
+    <div class="absolute top-1/4 right-10 w-96 h-96 bg-brand-500/10 rounded-full blur-3xl -z-10 animate-pulse-glow"></div>
+    <div class="absolute bottom-1/4 left-10 w-96 h-96 bg-indigo-500/10 rounded-full blur-3xl -z-10 animate-pulse-glow" style="animation-delay: 2s;"></div>
+
+    <div class="max-w-7xl mx-auto px-6 lg:px-8 relative z-10">
+        <div class="lg:grid lg:grid-cols-12 lg:gap-12 items-center">
+            <!-- Hero Text -->
+            <div class="lg:col-span-7 text-center lg:text-left space-y-6">
+                <a href="#" class="inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-brand-950/60 border border-brand-500/35 text-brand-400 text-xs font-semibold tracking-wide">
+                    <span class="flex h-2 w-2 rounded-full bg-brand-400 animate-pulse"></span>
+                    <span>AI-LMS final-year capstone project</span>
+                </a>
+                <h1 class="text-5xl font-extrabold tracking-tight text-white sm:text-6xl leading-[1.1] bg-gradient-to-r from-white via-slate-100 to-indigo-400 bg-clip-text text-transparent">
+                    AI-Powered Education Ecosystem
+                </h1>
+                <p class="text-slate-400 text-base sm:text-lg leading-relaxed max-w-xl mx-auto lg:mx-0">
+                    A next-generation digital learning platform combining traditional LMS elements with context-aware generative AI tutors, smart grading, dynamic quiz creators, and interactive gamified mechanics.
+                </p>
+                <div class="pt-4 flex flex-wrap items-center justify-center lg:justify-start gap-4">
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'dashboard' %}" class="px-6 py-3 bg-brand-600 hover:bg-brand-500 text-white font-medium rounded-xl transition-all shadow-lg shadow-brand-500/20 hover:scale-105 flex items-center space-x-2">
+                            <span>Go to Dashboard</span>
+                            <i class="fa-solid fa-arrow-right text-xs"></i>
+                        </a>
+                    {% else %}
+                        <a href="{% url 'register' %}" class="px-6 py-3 bg-brand-600 hover:bg-brand-500 text-white font-medium rounded-xl transition-all shadow-lg shadow-brand-500/20 hover:scale-105 flex items-center space-x-2">
+                            <span>Get Started Now</span>
+                            <i class="fa-solid fa-arrow-right text-xs"></i>
+                        </a>
+                        <a href="{% url 'login' %}" class="px-6 py-3 bg-slate-850 hover:bg-slate-800 text-slate-350 hover:text-white font-medium rounded-xl border border-slate-850 transition-all hover:scale-105">
+                            Sign In
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Hero Graphic (3D Interactive Tilt Card) -->
+            <div class="mt-16 lg:mt-0 lg:col-span-5 perspective-1000">
+                <div class="tilt-card-3d glass rounded-3xl p-6 border border-slate-800 relative shadow-2xl bg-gradient-to-tr from-slate-950 via-slate-900 to-brand-950/15 animate-float">
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-4 mb-4">
+                        <div class="flex items-center space-x-2">
+                            <div class="w-3 h-3 rounded-full bg-rose-500"></div>
+                            <div class="w-3 h-3 rounded-full bg-amber-500"></div>
+                            <div class="w-3 h-3 rounded-full bg-emerald-500"></div>
+                        </div>
+                        <span class="text-xs text-brand-400 font-bold uppercase tracking-wider">AI Interactive Tutor</span>
+                    </div>
+
+                    <!-- AI Dialogue simulated -->
+                    <div class="space-y-4 text-xs">
+                        <div class="flex items-start space-x-3">
+                            <div class="w-8 h-8 rounded-lg bg-slate-800 flex items-center justify-center text-slate-400 flex-shrink-0">
+                                <i class="fa-solid fa-user"></i>
+                            </div>
+                            <div class="bg-slate-800/80 rounded-2xl p-3 border border-slate-700/60 text-slate-300">
+                                Can you explain what **recursion** is in programming?
+                            </div>
+                        </div>
+
+                        <div class="flex items-start space-x-3">
+                            <div class="w-8 h-8 rounded-lg bg-gradient-to-tr from-brand-600 to-indigo-500 flex items-center justify-center text-white flex-shrink-0 shadow-md shadow-brand-500/25">
+                                <i class="fa-solid fa-robot"></i>
+                            </div>
+                            <div class="bg-brand-950/20 rounded-2xl p-3 border border-brand-900/30 text-slate-300">
+                                <p class="font-semibold text-brand-400 mb-1">AI Tutor (Gemini API)</p>
+                                Recursion is when a function calls itself to solve a smaller instance of a problem. Think of it like nested Russian dolls!
+                                <pre class="bg-slate-900/90 text-emerald-400 p-2.5 rounded-lg text-xs font-mono mt-2 overflow-x-auto border border-slate-800">def factorial(n):
+    if n == 1: return 1
+    return n * factorial(n - 1)</pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 2. Platforms Statistics Ribbon (3D Cards) -->
+<div class="relative bg-slate-950 pb-16">
+    <div class="max-w-7xl mx-auto px-6 lg:px-8">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-6">
+            <div class="glass p-6 rounded-2xl border border-slate-800 hover:border-brand-500/30 transition-all hover:scale-105 duration-300 flex flex-col items-center text-center">
+                <span class="text-3xl font-extrabold text-white mb-1">99.8%</span>
+                <span class="text-xs text-slate-400 uppercase font-bold tracking-wider">AI Accuracy Rate</span>
+            </div>
+            <div class="glass p-6 rounded-2xl border border-slate-800 hover:border-brand-500/30 transition-all hover:scale-105 duration-300 flex flex-col items-center text-center">
+                <span class="text-3xl font-extrabold text-brand-400 mb-1">Gemini 2.5</span>
+                <span class="text-xs text-slate-400 uppercase font-bold tracking-wider">Modern SDK Integration</span>
+            </div>
+            <div class="glass p-6 rounded-2xl border border-slate-800 hover:border-brand-500/30 transition-all hover:scale-105 duration-300 flex flex-col items-center text-center">
+                <span class="text-3xl font-extrabold text-white mb-1">1-Click</span>
+                <span class="text-xs text-slate-400 uppercase font-bold tracking-wider">Course Syllabus Generator</span>
+            </div>
+            <div class="glass p-6 rounded-2xl border border-slate-800 hover:border-brand-500/30 transition-all hover:scale-105 duration-300 flex flex-col items-center text-center">
+                <span class="text-3xl font-extrabold text-brand-400 mb-1">QR Code</span>
+                <span class="text-xs text-slate-400 uppercase font-bold tracking-wider">Verified Certifications</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 3. Dynamic "Tutor Vibe" Playground -->
+<div class="py-24 bg-slate-900/30 border-y border-slate-850 relative overflow-hidden">
+    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-brand-500/5 rounded-full blur-3xl -z-10 animate-pulse-glow"></div>
+    <div class="max-w-7xl mx-auto px-6 lg:px-8">
+        <div class="lg:grid lg:grid-cols-12 lg:gap-12 items-center">
+            
+            <!-- Left Text & Controls -->
+            <div class="lg:col-span-5 text-center lg:text-left mb-12 lg:mb-0 space-y-6">
+                <div>
+                    <h2 class="text-xs font-semibold uppercase tracking-wider text-brand-400">Interactive Preview</h2>
+                    <h3 class="mt-2 text-3xl font-extrabold text-white sm:text-4xl">Select Your Tutor's Vibe</h3>
+                </div>
+                <p class="text-slate-400 text-sm leading-relaxed">
+                    AI-LMS allows students to choose their preferred tutor vibe. Our Gemini 2.5 Flash backend dynamically shifts its tone, feedback depth, and instruction style based on your selected preset.
+                </p>
+                <div class="flex flex-col space-y-2.5 max-w-sm mx-auto lg:mx-0">
+                    <button onclick="setVibe('strict')" id="btn-strict" class="vibe-btn flex items-center justify-between px-4 py-3 rounded-xl border border-rose-500/30 bg-rose-500/5 text-rose-300 font-bold text-xs">
+                        <span>Strict Professor 🎓</span>
+                        <i class="fa-solid fa-check text-[10px]"></i>
+                    </button>
+                    <button onclick="setVibe('chill')" id="btn-chill" class="vibe-btn flex items-center justify-between px-4 py-3 rounded-xl border border-slate-800 bg-slate-950/40 text-slate-400 font-bold text-xs hover:border-slate-700 hover:text-white">
+                        <span>Chill Programmer 💻</span>
+                        <i class="fa-solid fa-check text-[10px] opacity-0"></i>
+                    </button>
+                    <button onclick="setVibe('socratic')" id="btn-socratic" class="vibe-btn flex items-center justify-between px-4 py-3 rounded-xl border border-slate-800 bg-slate-950/40 text-slate-400 font-bold text-xs hover:border-slate-700 hover:text-white">
+                        <span>Socratic Guru 🧘</span>
+                        <i class="fa-solid fa-check text-[10px] opacity-0"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Right 3D Mock-Chat Card -->
+            <div class="lg:col-span-7 perspective-1000">
+                <div class="tilt-card-3d-reverse glass rounded-3xl p-6 border border-slate-800 relative shadow-2xl bg-gradient-to-tr from-slate-950 via-slate-900 to-indigo-950/15">
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-4 mb-4">
+                        <span class="text-xs text-slate-400 flex items-center space-x-2">
+                            <span class="h-2 w-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                            <span id="vibe-title">Tutor Preset: Strict Professor</span>
+                        </span>
+                        <div class="flex space-x-1">
+                            <div class="w-2 h-2 rounded-full bg-slate-800"></div>
+                            <div class="w-2 h-2 rounded-full bg-slate-800"></div>
+                            <div class="w-2 h-2 rounded-full bg-slate-800"></div>
+                        </div>
+                    </div>
+
+                    <!-- Conversation bubble mock -->
+                    <div class="space-y-4 text-xs min-h-[220px]">
+                        <div class="flex items-start space-x-3">
+                            <div class="w-7 h-7 rounded-full bg-slate-800 flex items-center justify-center text-slate-500 flex-shrink-0">
+                                <i class="fa-solid fa-user text-[10px]"></i>
+                            </div>
+                            <div class="bg-slate-800/80 rounded-2xl p-3 border border-slate-700/60 text-slate-300">
+                                Can you explain recursive base cases?
+                            </div>
+                        </div>
+
+                        <div class="flex items-start space-x-3">
+                            <div class="w-7 h-7 rounded-lg bg-brand-950 text-brand-400 flex items-center justify-center text-[10px] flex-shrink-0 border border-brand-900/30">
+                                AI
+                            </div>
+                            <div id="vibe-response" class="bg-brand-950/15 border border-brand-900/30 rounded-2xl rounded-tl-none p-3 text-slate-300 leading-relaxed min-h-[100px] transition-all duration-300">
+                                <span class="font-bold text-rose-400 block mb-1">Academic Assessment: CRITICAL</span>
+                                Your code must define a terminal condition to prevent stack overflow. In simple terms: if you do not specify when a recursive function should stop, the computer will crash. Modify it immediately.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 4. Features Grid Section -->
+<div class="py-24 bg-slate-950 relative">
+    <div class="max-w-7xl mx-auto px-6 lg:px-8">
+        <div class="text-center max-w-3xl mx-auto mb-16 space-y-4">
+            <h2 class="text-xs font-semibold uppercase tracking-widest text-brand-400">Intelligent Features</h2>
+            <p class="text-3xl font-extrabold text-white sm:text-4xl tracking-tight">Systemic Learning Architecture</p>
+            <p class="text-slate-400 text-sm sm:text-base leading-relaxed">
+                We go beyond hosting static document lectures. We leverage state-of-the-art LLMs to automate instructional creation, assessment generation, and homework grading.
+            </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <!-- Feature 1 -->
+            <div class="glass p-8 rounded-3xl border border-slate-800 hover:border-brand-500/30 transition-all hover:scale-102 flex flex-col justify-between">
+                <div>
+                    <div class="w-12 h-12 bg-brand-500/10 text-brand-400 rounded-2xl flex items-center justify-center mb-6 border border-brand-500/20 text-xl">
+                        <i class="fa-solid fa-comments"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-white mb-2">Context-Aware AI Tutor</h3>
+                    <p class="text-slate-400 text-xs leading-relaxed">
+                        Interactive chat window adjacent to course text. Student queries are answered contextually utilizing RAG principles over document chapters.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Feature 2 -->
+            <div class="glass p-8 rounded-3xl border border-slate-800 hover:border-brand-500/30 transition-all hover:scale-102 flex flex-col justify-between">
+                <div>
+                    <div class="w-12 h-12 bg-indigo-500/10 text-indigo-400 rounded-2xl flex items-center justify-center mb-6 border border-indigo-500/20 text-xl">
+                        <i class="fa-solid fa-circle-question"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-white mb-2">AI Quiz Generator</h3>
+                    <p class="text-slate-400 text-xs leading-relaxed">
+                        Instructors can automatically generate structured multiple-choice quiz sets from outlines, configured to the precise question size chosen.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Feature 3 -->
+            <div class="glass p-8 rounded-3xl border border-slate-800 hover:border-brand-500/30 transition-all hover:scale-102 flex flex-col justify-between">
+                <div>
+                    <div class="w-12 h-12 bg-cyan-500/10 text-cyan-400 rounded-2xl flex items-center justify-center mb-6 border border-cyan-500/20 text-xl">
+                        <i class="fa-solid fa-spell-check"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-white mb-2">Smart Evaluations</h3>
+                    <p class="text-slate-400 text-xs leading-relaxed">
+                        Assess essay details, scripts, or coding tasks. Provides automatic logical review, spelling diagnostics, and grade suggestions.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Feature 4 -->
+            <div class="glass p-8 rounded-3xl border border-slate-800 hover:border-brand-500/30 transition-all hover:scale-102 flex flex-col justify-between">
+                <div>
+                    <div class="w-12 h-12 bg-amber-500/10 text-amber-400 rounded-2xl flex items-center justify-center mb-6 border border-amber-500/20 text-xl">
+                        <i class="fa-solid fa-trophy"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-white mb-2">Gamification Engine</h3>
+                    <p class="text-slate-400 text-xs leading-relaxed">
+                        Acquire XP for lesson completions, submit correct quiz keys, maintain login streaks, and claim positions on the global leaderboard.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Feature 5 -->
+            <div class="glass p-8 rounded-3xl border border-slate-800 hover:border-brand-500/30 transition-all hover:scale-102 flex flex-col justify-between">
+                <div>
+                    <div class="w-12 h-12 bg-rose-500/10 text-rose-400 rounded-2xl flex items-center justify-center mb-6 border border-rose-500/20 text-xl">
+                        <i class="fa-solid fa-chart-simple"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-white mb-2">Interactive Analytics</h3>
+                    <p class="text-slate-400 text-xs leading-relaxed">
+                        Follow visual student progress maps, active study calendars, test score charts, and detailed performance insights.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Feature 6 -->
+            <div class="glass p-8 rounded-3xl border border-slate-800 hover:border-brand-500/30 transition-all hover:scale-102 flex flex-col justify-between">
+                <div>
+                    <div class="w-12 h-12 bg-emerald-500/10 text-emerald-400 rounded-2xl flex items-center justify-center mb-6 border border-emerald-500/20 text-xl">
+                        <i class="fa-solid fa-certificate"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-white mb-2">Verified Certifications</h3>
+                    <p class="text-slate-400 text-xs leading-relaxed">
+                        Earn cryptographic completions. Includes unique verification URLs and QR scan routing for employer authentication.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 5. Interactive timeline of student journey -->
+<div class="py-24 bg-slate-900/20 border-t border-slate-850 relative overflow-hidden">
+    <div class="max-w-7xl mx-auto px-6 lg:px-8">
+        <div class="text-center max-w-3xl mx-auto mb-16">
+            <h2 class="text-xs font-semibold uppercase tracking-widest text-brand-400 text-center">Step-by-Step</h2>
+            <p class="mt-2 text-3xl font-extrabold text-white sm:text-4xl text-center">Your Learning Path</p>
+        </div>
+
+        <!-- Centered Timeline -->
+        <div class="relative max-w-2xl mx-auto mt-12">
+            <!-- Central Line -->
+            <div class="absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-0.5 bg-slate-800"></div>
+
+            <div class="space-y-12 relative">
+                <!-- Step 1 -->
+                <div class="flex flex-col items-center text-center relative">
+                    <!-- Icon / Circle -->
+                    <div class="z-10 flex items-center justify-center bg-brand-600 shadow-lg shadow-brand-500/25 w-10 h-10 rounded-full border-4 border-slate-950 text-white font-extrabold text-xs mb-4">
+                        1
+                    </div>
+                    <!-- Card Content -->
+                    <div class="glass rounded-2xl border border-slate-800 p-6 hover:border-brand-500/35 transition-all max-w-md w-full bg-slate-950/80">
+                        <h3 class="font-bold text-white text-sm mb-2">Generate Personalized Curriculums</h3>
+                        <p class="text-slate-400 text-xs leading-relaxed">
+                            Input a core subject area. AI instantly generates logical courses complete with outlines, lessons, and assignments.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Step 2 -->
+                <div class="flex flex-col items-center text-center relative">
+                    <!-- Icon / Circle -->
+                    <div class="z-10 flex items-center justify-center bg-brand-600 shadow-lg shadow-brand-500/25 w-10 h-10 rounded-full border-4 border-slate-950 text-white font-extrabold text-xs mb-4">
+                        2
+                    </div>
+                    <!-- Card Content -->
+                    <div class="glass rounded-2xl border border-slate-800 p-6 hover:border-brand-500/35 transition-all max-w-md w-full bg-slate-950/80">
+                        <h3 class="font-bold text-white text-sm mb-2">Study with Sandbox AI Chat</h3>
+                        <p class="text-slate-400 text-xs leading-relaxed">
+                            Read materials side-by-side with an LLM conversational assistant. Ask questions and receive specialized contextual answers.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Step 3 -->
+                <div class="flex flex-col items-center text-center relative">
+                    <!-- Icon / Circle -->
+                    <div class="z-10 flex items-center justify-center bg-brand-600 shadow-lg shadow-brand-500/25 w-10 h-10 rounded-full border-4 border-slate-950 text-white font-extrabold text-xs mb-4">
+                        3
+                    </div>
+                    <!-- Card Content -->
+                    <div class="glass rounded-2xl border border-slate-800 p-6 hover:border-brand-500/35 transition-all max-w-md w-full bg-slate-950/80">
+                        <h3 class="font-bold text-white text-sm mb-2">Reinforce with Quizzes & Cards</h3>
+                        <p class="text-slate-400 text-xs leading-relaxed">
+                            Test retention using dynamic MCQ quizzes generated directly from the content parameters, backed by dynamic active review.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Step 4 -->
+                <div class="flex flex-col items-center text-center relative">
+                    <!-- Icon / Circle -->
+                    <div class="z-10 flex items-center justify-center bg-brand-600 shadow-lg shadow-brand-500/25 w-10 h-10 rounded-full border-4 border-slate-950 text-white font-extrabold text-xs mb-4">
+                        4
+                    </div>
+                    <!-- Card Content -->
+                    <div class="glass rounded-2xl border border-slate-800 p-6 hover:border-brand-500/35 transition-all max-w-md w-full bg-slate-950/80">
+                        <h3 class="font-bold text-white text-sm mb-2">Obtain Verifiable Credentials</h3>
+                        <p class="text-slate-400 text-xs leading-relaxed">
+                            Finish all lessons to trigger completion verification, awarding high-quality verifiable completion certificates.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 6. Courses Marketplace Grid -->
+<div class="py-24 max-w-7xl mx-auto px-6 lg:px-8 border-t border-slate-850">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-12 space-y-4 sm:space-y-0">
+        <div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-white">Featured Courses</h2>
+            <p class="text-slate-400 text-sm mt-1">Acquire knowledge through structured curriculums instructed by experts.</p>
+        </div>
+        {% if user.profile.role == 'instructor' %}
+            <a href="{% url 'create_course' %}" class="inline-flex items-center space-x-2 px-4 py-2.5 bg-brand-600 hover:bg-brand-500 text-white rounded-xl transition-all font-semibold text-sm hover:scale-105 self-start">
+                <i class="fa-solid fa-plus text-xs"></i> <span>Create Course</span>
+            </a>
+        {% endif %}
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        {% for course in courses %}
+        <div class="glass rounded-3xl overflow-hidden border border-slate-850 flex flex-col hover:border-brand-500/35 transition-all duration-300 hover:translate-y-[-4px]">
+            <!-- Thumbnail -->
+            <div class="h-48 bg-slate-800 relative overflow-hidden">
+                {% if course.thumbnail %}
+                    <img src="{{ course.thumbnail.url }}" alt="{{ course.title }}" class="w-full h-full object-cover">
+                {% else %}
+                    <div class="w-full h-full bg-gradient-to-tr from-brand-900 to-indigo-900 flex items-center justify-center text-slate-400">
+                        <i class="fa-solid fa-code text-5xl opacity-40"></i>
+                    </div>
+                {% endif %}
+                <span class="absolute top-3 right-3 px-2 py-1 rounded bg-slate-900/90 text-[10px] uppercase font-bold tracking-wider text-brand-400 border border-slate-700">
+                    {{ course.difficulty_level }}
+                </span>
+            </div>
+
+            <!-- Details -->
+            <div class="p-6 flex-grow flex flex-col justify-between">
+                <div>
+                    <span class="text-xs text-brand-500 font-semibold uppercase tracking-wider">{{ course.category }}</span>
+                    <h3 class="text-lg font-bold text-white mt-1 hover:text-brand-400 transition-colors">
+                        <a href="{% url 'course_detail' course.id %}">{{ course.title }}</a>
+                    </h3>
+                    <p class="text-slate-400 text-xs mt-2 line-clamp-3 leading-relaxed">{{ course.description }}</p>
+                </div>
+                
+                <div class="mt-6 border-t border-slate-800/85 pt-4 flex items-center justify-between text-xs text-slate-400">
+                    <div>
+                        <i class="fa-solid fa-user-tie text-brand-500 mr-1"></i> By {{ course.instructor.username }}
+                    </div>
+                    <div>
+                        <i class="fa-solid fa-clock text-brand-500 mr-1"></i> {{ course.duration }} Hours
+                    </div>
+                </div>
+            </div>
+
+            <!-- Enroll Link -->
+            <div class="px-6 pb-6 mt-auto">
+                <a href="{% url 'course_detail' course.id %}" class="w-full text-center block py-2.5 bg-slate-850 hover:bg-brand-600 hover:text-white text-slate-200 font-semibold rounded-xl text-sm transition-all border border-slate-800 hover:border-brand-500">
+                    View Course Details
+                </a>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-span-full py-16 text-center text-slate-500">
+            <i class="fa-solid fa-book-open text-5xl mb-4 text-slate-700"></i>
+            <p class="text-lg">No courses exist yet.</p>
+            {% if user.profile.role == 'instructor' %}
+                <p class="text-sm mt-1">Be the first to publish a course!</p>
+                <a href="{% url 'create_course' %}" class="inline-block mt-4 px-6 py-2.5 bg-brand-600 hover:bg-brand-500 text-white rounded-lg text-sm font-semibold transition-all">
+                    Create Course
+                </a>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const mockResponses = {
+        strict: `<span class="font-bold text-rose-400 block mb-1">Academic Assessment: CRITICAL</span>Your code must define a terminal condition to prevent stack overflow. In simple terms: if you do not specify when a recursive function should stop, the computer will crash. Modify it immediately.`,
+        chill: `<span class="font-bold text-emerald-400 block mb-1">Hey, coder! 👋</span>No worries. A recursive base case is just your exit ticket. If you don't code a stop sign, your CPU is going to do infinite loops and blow up the stack. Just do something like: <code>if count == 0: return</code> and you're golden! 😎`,
+        socratic: `<span class="font-bold text-indigo-400 block mb-1">Ponder this... 🤔</span>What would happen if your function called itself indefinitely? How can we define the smallest possible subproblem that does not require another call? Look at your data structure and find that stopping line.`
+    };
+
+    function setVibe(vibe) {
+        // Update mock container
+        const responseDiv = document.getElementById('vibe-response');
+        const titleSpan = document.getElementById('vibe-title');
+        
+        responseDiv.style.opacity = 0;
+        
+        setTimeout(() => {
+            responseDiv.innerHTML = mockResponses[vibe];
+            titleSpan.innerText = `Tutor Preset: ` + (vibe === 'strict' ? 'Strict Professor' : vibe === 'chill' ? 'Chill Programmer' : 'Socratic Guru');
+            responseDiv.style.opacity = 1;
+        }, 200);
+
+        // Update button borders and highlights
+        document.querySelectorAll('.vibe-btn').forEach(btn => {
+            btn.classList.remove('border-rose-500/30', 'bg-rose-500/5', 'text-rose-300', 'border-brand-500/30', 'bg-brand-500/5', 'text-brand-300', 'border-indigo-500/30', 'bg-indigo-500/5', 'text-indigo-300', 'text-white');
+            btn.classList.add('border-slate-800', 'bg-slate-950/40', 'text-slate-400');
+            // Hide check icons
+            const icon = btn.querySelector('.fa-check');
+            if(icon) icon.classList.add('opacity-0');
+        });
+
+        const activeBtn = document.getElementById(`btn-${vibe}`);
+        activeBtn.classList.remove('border-slate-800', 'bg-slate-950/40', 'text-slate-400');
+        
+        if (vibe === 'strict') {
+            activeBtn.classList.add('border-rose-500/30', 'bg-rose-500/5', 'text-rose-300');
+        } else if (vibe === 'chill') {
+            activeBtn.classList.add('border-emerald-500/30', 'bg-emerald-500/5', 'text-emerald-300');
+        } else {
+            activeBtn.classList.add('border-indigo-500/30', 'bg-indigo-500/5', 'text-indigo-300');
+        }
+        
+        const activeIcon = activeBtn.querySelector('.fa-check');
+        if(activeIcon) activeIcon.classList.remove('opacity-0');
+    }
+
+    // Three.js Neon Twinkling Stars Background
+    (function() {
+        const container = document.getElementById('hero-section');
+        const canvas = document.getElementById('hero-canvas');
+        if (!container || !canvas) return;
+
+        const scene = new THREE.Scene();
+        
+        let width = container.clientWidth;
+        let height = container.clientHeight;
+        
+        const camera = new THREE.PerspectiveCamera(60, width / height, 0.1, 100);
+        camera.position.z = 30;
+
+        const renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true });
+        renderer.setSize(width, height);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+        // Create glowing neon circle texture programmatically
+        function createNeonTexture() {
+            const canvas = document.createElement('canvas');
+            canvas.width = 64;
+            canvas.height = 64;
+            const ctx = canvas.getContext('2d');
+            const grad = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+            grad.addColorStop(0, 'rgba(255, 255, 255, 1)');
+            grad.addColorStop(0.2, 'rgba(255, 255, 255, 0.8)');
+            grad.addColorStop(0.5, 'rgba(255, 255, 255, 0.2)');
+            grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, 64, 64);
+            return new THREE.CanvasTexture(canvas);
+        }
+
+        const particleCount = 250;
+        const geometry = new THREE.BufferGeometry();
+        const positions = new Float32Array(particleCount * 3);
+        const colors = new Float32Array(particleCount * 3);
+        const speeds = new Float32Array(particleCount);
+        const sizes = new Float32Array(particleCount);
+
+        const themeColors = [
+            new THREE.Color('#4f62ff'), // Indigo
+            new THREE.Color('#8b5cf6'), // Violet/Purple
+            new THREE.Color('#06b6d4')  // Cyan
+        ];
+
+        for (let i = 0; i < particleCount; i++) {
+            // Position: Spread across camera viewport space
+            positions[i * 3] = (Math.random() - 0.5) * 80;
+            positions[i * 3 + 1] = (Math.random() - 0.5) * 50;
+            positions[i * 3 + 2] = (Math.random() - 0.5) * 40;
+
+            // Color
+            const col = themeColors[Math.floor(Math.random() * themeColors.length)];
+            colors[i * 3] = col.r;
+            colors[i * 3 + 1] = col.g;
+            colors[i * 3 + 2] = col.b;
+
+            // Individual twinkle speeds and base sizes
+            speeds[i] = 1.0 + Math.random() * 3.0;
+            sizes[i] = 0.3 + Math.random() * 0.8;
+        }
+
+        geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+        geometry.setAttribute('customColor', new THREE.BufferAttribute(colors, 3));
+        geometry.setAttribute('aSpeed', new THREE.BufferAttribute(speeds, 1));
+        geometry.setAttribute('aSize', new THREE.BufferAttribute(sizes, 1));
+
+        const vertexShader = `
+            uniform float uTime;
+            attribute vec3 customColor;
+            attribute float aSpeed;
+            attribute float aSize;
+            varying vec3 vColor;
+            varying float vOpacity;
+            void main() {
+                vColor = customColor;
+                // Individual twinkle calculations based on random speed and time
+                vOpacity = 0.25 + 0.75 * abs(sin(uTime * aSpeed + position.x));
+                
+                vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
+                gl_PointSize = aSize * (200.0 / -mvPosition.z);
+                gl_Position = projectionMatrix * mvPosition;
+            }
+        `;
+
+        const fragmentShader = `
+            uniform sampler2D uTexture;
+            varying vec3 vColor;
+            varying float vOpacity;
+            void main() {
+                vec4 texColor = texture2D(uTexture, gl_PointCoord);
+                gl_FragColor = vec4(vColor, vOpacity) * texColor;
+            }
+        `;
+
+        const uniforms = {
+            uTime: { value: 0 },
+            uTexture: { value: createNeonTexture() }
+        };
+
+        const material = new THREE.ShaderMaterial({
+            uniforms: uniforms,
+            vertexShader: vertexShader,
+            fragmentShader: fragmentShader,
+            transparent: true,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false
+        });
+
+        const points = new THREE.Points(geometry, material);
+        scene.add(points);
+
+        // Twinkle and animation loop
+        let clock = new THREE.Clock();
+        function animate() {
+            requestAnimationFrame(animate);
+            
+            const elapsedTime = clock.getElapsedTime();
+            
+            // Slow, immersive rotation for 3D depth
+            points.rotation.y = elapsedTime * 0.03;
+            points.rotation.x = elapsedTime * 0.015;
+
+            // Pass time uniform to shader
+            uniforms.uTime.value = elapsedTime;
+
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        // Resize handler
+        window.addEventListener('resize', () => {
+            width = container.clientWidth;
+            height = container.clientHeight;
+            
+            camera.aspect = width / height;
+            camera.updateProjectionMatrix();
+            
+            renderer.setSize(width, height);
+        });
+    })();
+</script>
+{% endblock %}

@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-[#0b0b0f]">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}AI-LMS - Intelligent Education Ecosystem{% endblock %}</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0f3ff',
+                            100: '#e1e7ff',
+                            200: '#c8d4ff',
+                            300: '#a3b7ff',
+                            400: '#7991ff',
+                            500: '#4f62ff',
+                            600: '#3640f5',
+                            700: '#2c31e0',
+                            800: '#2527b5',
+                            900: '#232791',
+                            950: '#141557',
+                        },
+                        dark: {
+                            50: '#f6f6f9',
+                            100: '#ececf3',
+                            200: '#d5d6e3',
+                            300: '#b2b5cb',
+                            400: '#878cae',
+                            500: '#646995',
+                            600: '#4d517c',
+                            700: '#3e4165',
+                            800: '#2e304b',
+                            900: '#1a1b2b',
+                            950: '#0e0f18',
+                        },
+                        slate: {
+                            50: '#f0f3ff',
+                            100: '#e1e7ff',
+                            200: '#c8d4ff',
+                            300: '#a3b7ff',
+                            400: '#7991ff',
+                            500: '#4f62ff',
+                            600: '#3640f5',
+                            700: '#1d1e33',
+                            750: '#151728',
+                            800: '#111220',
+                            850: '#0d0d18',
+                            900: '#0a0a12',
+                            950: '#05050a',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Outfit', 'Inter', 'sans-serif'],
+                        mono: ['Fira Code', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Marked Markdown Parser -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <style>
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: #0b0b0f;
+            color: #d1d5db;
+        }
+        .glass {
+            background: rgba(26, 27, 43, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(79, 98, 255, 0.15);
+        }
+        .glass-panel {
+            background: rgba(26, 27, 43, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(79, 98, 255, 0.15);
+        }
+        .glass-card {
+            background: rgba(30, 30, 46, 0.5);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(79, 98, 255, 0.1);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .glass-card:hover {
+            border-color: rgba(79, 98, 255, 0.3);
+            box-shadow: 0 10px 30px -10px rgba(79, 98, 255, 0.15);
+            transform: translateY(-2px);
+        }
+        .neo-button {
+            position: relative;
+            overflow: hidden;
+            transition: all 0.2s ease;
+        }
+        .neo-button::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent);
+            transition: all 0.5s ease;
+        }
+        .neo-button:hover::after {
+            left: 100%;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar, .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track, .custom-scrollbar::-webkit-scrollbar-track {
+            background: #0e0f18;
+        }
+        ::-webkit-scrollbar-thumb, .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #2e304b;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover, .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #4f62ff;
+        }
+    </style>
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="min-h-screen flex flex-col custom-scrollbar">
+
+    <!-- Navbar -->
+    <header class="border-b border-dark-800 bg-[#0e0f18]/80 backdrop-blur-md sticky top-0 z-50 w-full">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <!-- Logo -->
+                <div class="flex items-center">
+                    <a href="{% url 'home' %}" class="flex items-center space-x-3 group">
+                        <div class="w-10 h-10 bg-gradient-to-tr from-brand-600 to-indigo-500 rounded-xl flex items-center justify-center shadow-lg shadow-brand-500/20 group-hover:scale-105 transition-transform duration-200">
+                            <i class="fa-solid fa-graduation-cap text-white text-lg"></i>
+                        </div>
+                        <div>
+                            <span class="text-xl font-bold tracking-tight bg-gradient-to-r from-white via-slate-200 to-brand-500 bg-clip-text text-transparent">AI-LMS</span>
+                            <span class="block text-[10px] text-brand-500 font-medium -mt-1 tracking-wider uppercase">Ecosystem</span>
+                        </div>
+                    </a>
+                </div>
+
+                <!-- Navigation Links -->
+                <nav class="hidden lg:flex items-center space-x-5">
+                    <a href="{% url 'home' %}" class="text-slate-300 hover:text-white transition-colors duration-150 font-medium text-sm">Home</a>
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'dashboard' %}" class="text-slate-300 hover:text-white transition-colors duration-150 font-medium text-sm">Dashboard</a>
+                        <a href="{% url 'study_space' %}" class="text-slate-300 hover:text-white transition-colors duration-150 font-medium text-sm">Study Room</a>
+                        <a href="{% url 'flashcards_arena' %}" class="text-slate-300 hover:text-white transition-colors duration-150 font-medium text-sm">Flashcards</a>
+                        <a href="{% url 'roadmaps' %}" class="text-slate-300 hover:text-white transition-colors duration-150 font-medium text-sm">Roadmaps</a>
+                        <a href="{% url 'global_forum' %}" class="text-slate-300 hover:text-white transition-colors duration-150 font-medium text-sm">Forums</a>
+                    {% endif %}
+                    <a href="{% url 'leaderboard' %}" class="text-slate-300 hover:text-white transition-colors duration-150 font-medium text-sm">Leaderboard</a>
+                </nav>
+
+                <!-- Hamburger Button (Mobile Only) -->
+                <div class="flex items-center lg:hidden gap-3">
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'settings_panel' %}" class="p-2 bg-slate-800 hover:bg-slate-700 text-slate-355 rounded-lg border border-slate-700" title="Settings">
+                            <i class="fa-solid fa-cog text-xs"></i>
+                        </a>
+                    {% endif %}
+                    <button onclick="toggleMobileMenu()" type="button" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 focus:outline-none" aria-controls="mobile-menu" aria-expanded="false">
+                        <i id="mobile-menu-icon" class="fa-solid fa-bars"></i>
+                    </button>
+                </div>
+
+                <!-- Auth Buttons (Desktop Only) -->
+                <div class="hidden lg:flex items-center space-x-4">
+                    {% if user.is_authenticated %}
+                        <div class="flex items-center space-x-3">
+                            <!-- User Status -->
+                            <div class="text-right hidden sm:block">
+                                <span class="block text-sm font-semibold text-slate-200">{{ user.username }}</span>
+                                <span class="block text-[10px] text-brand-500 font-bold uppercase tracking-wider">
+                                    {{ user.profile.role }} | <i class="fa-solid fa-fire text-orange-500"></i> {{ user.profile.streak }} Streak
+                                </span>
+                            </div>
+                            <!-- User Menu / Settings -->
+                            <a href="{% url 'settings_panel' %}" class="p-2 bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white rounded-lg transition-colors border border-slate-700" title="Settings">
+                                <i class="fa-solid fa-cog"></i>
+                            </a>
+                            <!-- Logout -->
+                            <a href="{% url 'logout' %}" class="px-4 py-2 bg-red-950/40 text-red-400 hover:bg-red-900/60 hover:text-red-300 rounded-lg transition-colors font-medium border border-red-900/50 text-sm">
+                                Logout
+                            </a>
+                        </div>
+                    {% else %}
+                        <a href="{% url 'login' %}" class="text-slate-300 hover:text-white transition-colors duration-150 font-medium text-sm">Sign In</a>
+                        <a href="{% url 'register' %}" class="px-4 py-2 bg-brand-600 hover:bg-brand-500 text-white rounded-lg transition-all duration-150 font-medium text-sm shadow-lg shadow-brand-600/30 hover:scale-102">
+                            Sign Up
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Menu Drawer (Slide Bar) -->
+        <div id="mobile-menu" class="hidden lg:hidden border-t border-slate-850 bg-[#0e0f18]/95 backdrop-blur-md px-4 py-3 space-y-2.5">
+            <a href="{% url 'home' %}" class="block px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-900 hover:text-white transition-colors text-xs font-semibold">Home</a>
+            {% if user.is_authenticated %}
+                <a href="{% url 'dashboard' %}" class="block px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-900 hover:text-white transition-colors text-xs font-semibold">Dashboard</a>
+                <a href="{% url 'study_space' %}" class="block px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-900 hover:text-white transition-colors text-xs font-semibold">Study Room</a>
+                <a href="{% url 'flashcards_arena' %}" class="block px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-900 hover:text-white transition-colors text-xs font-semibold">Flashcards</a>
+                <a href="{% url 'roadmaps' %}" class="block px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-900 hover:text-white transition-colors text-xs font-semibold">Roadmaps</a>
+                <a href="{% url 'global_forum' %}" class="block px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-900 hover:text-white transition-colors text-xs font-semibold">Forums</a>
+            {% endif %}
+            <a href="{% url 'leaderboard' %}" class="block px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-900 hover:text-white transition-colors text-xs font-semibold">Leaderboard</a>
+            
+            <hr class="border-slate-850 my-2">
+            {% if user.is_authenticated %}
+                <div class="px-3 py-1 flex items-center justify-between">
+                    <span class="text-xs text-slate-400">{{ user.username }} ({{ user.profile.streak }}🔥)</span>
+                    <a href="{% url 'logout' %}" class="px-3 py-1 bg-red-950/45 text-red-400 hover:bg-red-900 border border-red-900/30 rounded-lg text-[10px] font-bold">Logout</a>
+                </div>
+            {% else %}
+                <div class="grid grid-cols-2 gap-2 pt-1">
+                    <a href="{% url 'login' %}" class="text-center py-2 bg-slate-900 text-slate-300 rounded-lg text-xs font-bold border border-slate-800">Sign In</a>
+                    <a href="{% url 'register' %}" class="text-center py-2 bg-brand-600 text-white rounded-lg text-xs font-bold">Sign Up</a>
+                </div>
+            {% endif %}
+        </div>
+    </header>
+
+    <script>
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            const icon = document.getElementById('mobile-menu-icon');
+            if (menu.classList.contains('hidden')) {
+                menu.classList.remove('hidden');
+                icon.className = 'fa-solid fa-xmark';
+            } else {
+                menu.classList.add('hidden');
+                icon.className = 'fa-solid fa-bars';
+            }
+        }
+    </script>
+
+    <!-- Message Alerts -->
+    {% if messages %}
+    <div class="fixed bottom-5 right-5 z-50 flex flex-col space-y-3">
+        {% for message in messages %}
+        <div class="flex items-center p-4 rounded-xl border shadow-xl transition-all duration-300 max-w-sm transform translate-y-0 scale-100 alert-card {% if message.tags == 'success' %}bg-emerald-950/80 border-emerald-500/30 text-emerald-300{% elif message.tags == 'error' %}bg-rose-950/80 border-rose-500/30 text-rose-300{% else %}bg-slate-800/80 border-slate-700 text-slate-300{% endif %}" id="alert-{{ forloop.counter }}">
+            <div class="mr-3">
+                {% if message.tags == 'success' %}
+                    <i class="fa-solid fa-circle-check text-emerald-500 text-lg"></i>
+                {% elif message.tags == 'error' %}
+                    <i class="fa-solid fa-circle-exclamation text-rose-500 text-lg"></i>
+                {% else %}
+                    <i class="fa-solid fa-circle-info text-blue-500 text-lg"></i>
+                {% endif %}
+            </div>
+            <div class="flex-1 font-medium text-sm">{{ message }}</div>
+            <button class="ml-4 text-slate-400 hover:text-white focus:outline-none" onclick="document.getElementById('alert-{{ forloop.counter }}').remove()">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+        <script>
+            setTimeout(() => {
+                const el = document.getElementById('alert-{{ forloop.counter }}');
+                if(el) {
+                    el.style.opacity = '0';
+                    el.style.transform = 'translateY(20px)';
+                    setTimeout(() => el.remove(), 300);
+                }
+            }, 5000);
+        </script>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Main Content Area -->
+    <main class="flex-grow">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-dark-800 bg-[#07070a] py-8 text-center text-dark-400 text-sm mt-auto">
+        <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between">
+            <div class="flex items-center space-x-2">
+                <div class="w-6 h-6 bg-brand-600 rounded flex items-center justify-center text-white text-xs font-bold">AI</div>
+                <span class="font-semibold text-slate-300">AI-LMS Platform</span>
+            </div>
+            <p class="mt-4 sm:mt-0">&copy; 2026 AI-Powered Learning Management System. Built using Django, Tailwind CSS & Gemini API.</p>
+            <div class="mt-4 sm:mt-0 flex space-x-4">
+                <a href="{% url 'privacy_policy' %}" class="hover:text-slate-300 transition-colors">Privacy Policy</a>
+                <a href="{% url 'terms_of_service' %}" class="hover:text-slate-300 transition-colors">Terms of Service</a>
+                <a href="{% url 'support' %}" class="hover:text-slate-300 transition-colors">Support</a>
+            </div>
+        </div>
+    </footer>
+
+    {% block extra_js %}{% endblock %}
+</body>
+</html>
