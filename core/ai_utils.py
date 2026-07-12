@@ -51,7 +51,7 @@ def robust_json_loads(text):
             
     return json.loads(text)
 
-def generate_content_with_fallback(prompt_or_messages):
+def generate_content_with_fallback(prompt_or_messages, config=None):
     key = getattr(_thread_local, 'active_api_key', None) or get_api_key()
     if not key:
         raise Exception("Gemini API key is not configured.")
@@ -82,7 +82,8 @@ def generate_content_with_fallback(prompt_or_messages):
         try:
             response = client.models.generate_content(
                 model=model_name,
-                contents=contents
+                contents=contents,
+                config=config
             )
             return response
         except Exception as e:
@@ -209,17 +210,19 @@ def get_ai_tutor_response(course_title, lesson_title, lesson_content, chat_histo
             )
             
             # Formulate full prompt with history
-            # Gemini models allow history, but constructing the conversation list is also easy
-            messages = [
-                {"role": "user", "parts": [context_prompt]}
-            ]
+            # We pass context_prompt as system_instruction config to prevent alternating role mismatch
+            config = types.GenerateContentConfig(
+                system_instruction=context_prompt
+            )
+            
+            messages = []
             for h in chat_history:
                 role = "user" if h['role'] == 'user' else "model"
                 messages.append({"role": role, "parts": [h['text']]})
             
             messages.append({"role": "user", "parts": [user_message]})
             
-            response = generate_content_with_fallback(messages)
+            response = generate_content_with_fallback(messages, config=config)
             return response.text
         except Exception as e:
             logger.error(f"Gemini API Error in AI Tutor: {e}")
